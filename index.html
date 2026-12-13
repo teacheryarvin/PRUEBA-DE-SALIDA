@@ -1090,7 +1090,9 @@ function generarTabla() {
     currentGrado   = document.getElementById("grado").value;
     currentSeccion = document.getElementById("seccion").value;
     currentTipo    = document.getElementById("tipoEvaluacion").value;
-    ["cardEstudiantes","cardEvaluacion","cardResultados"].forEach(id => document.getElementById(id).style.display = "block");
+    ["cardEvaluacion","cardResultados"].forEach(id => document.getElementById(id).style.display = "block");
+    document.getElementById("cardEstudiantes").style.display = esAdmin ? "block" : "none";   // la lista solo la gestiona el administrador
+    setTimeout(() => document.getElementById(esAdmin ? "cardEstudiantes" : "cardEvaluacion").scrollIntoView({ behavior:"smooth", block:"start" }), 150);
     document.getElementById("tituloEvaluacion").textContent = currentTipo === "lectura"
         ? "📖 EVALUACIÓN DE LECTURA (A, B, C, D, N/R) — se guarda automáticamente"
         : "✍️ EVALUACIÓN DE ESCRITURA — Rúbrica: A = Adecuada · B = Parcialmente adecuada · C = Inadecuada · No respondió — se guarda automáticamente";
@@ -1518,6 +1520,7 @@ let esAdmin = false;
 try { esAdmin = sessionStorage.getItem("admin148") === ADMIN_HASH; } catch(_) {}
 function aplicarModo() {
     document.body.classList.toggle("es-admin", esAdmin);
+    if(document.getElementById("cardEvaluacion").style.display === "block") document.getElementById("cardEstudiantes").style.display = esAdmin ? "block" : "none";
     const b = document.getElementById("btnAdmin"); if(b) b.textContent = esAdmin ? "🔓 Administrador · Salir" : "🔒 Administrador";
     const activo = document.querySelector(".tab-btn.active");
     if(!esAdmin && activo && activo.classList.contains("solo-admin")) document.querySelector('.tab-btn[data-tab="Graficos"]').click();
