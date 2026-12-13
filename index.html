@@ -99,6 +99,23 @@
 
 <div id="toastContainer"></div>
 <style>
+.solo-admin{display:none!important}
+body.es-admin .btn.solo-admin{display:inline-flex!important}
+body.es-admin .tab-btn.solo-admin{display:block!important}
+body.es-admin #btnAdmin{border-color:#10b981;color:#10b981}
+#admModal{display:none;position:fixed;inset:0;z-index:6000;background:rgba(0,0,0,.7);align-items:center;justify-content:center;padding:16px}
+#admModal form{background:#161922;border:1px solid #2a2e3d;border-radius:18px;padding:24px;width:100%;max-width:360px}
+#admModal h3{font-family:Syne,sans-serif;margin-bottom:6px}
+#admModal input{width:100%;padding:12px 14px;margin:12px 0 6px;background:#1e212c;border:1px solid #2a2e3d;border-radius:12px;color:#f1f5f9;font-size:16px}
+</style>
+<div id="admModal"><form id="admForm" autocomplete="off">
+  <h3>🔒 Modo administrador</h3>
+  <p style="font-size:12px;color:#94a3b8;">Ingresa la clave para ver las opciones de gestión: lista de estudiantes, matriz y resumen de la IE.</p>
+  <input type="password" id="admClave" placeholder="Clave de administrador" autocomplete="current-password">
+  <p id="admMsg" style="color:#ef4444;font-size:12px;min-height:16px;"></p>
+  <div class="btn-group" style="margin-top:10px;"><button class="btn btn-primary" type="submit">INGRESAR</button><button class="btn btn-secondary" type="button" id="admCancelar">CANCELAR</button></div>
+</form></div>
+<style>
 #repModal{display:none;position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.75);overflow:auto;padding:20px 12px}
 #repBar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:10px;background:#161922;border:1px solid #2a2e3d;border-radius:14px;max-width:900px;margin:0 auto 14px}
 .rp{background:#fff;color:#111;max-width:860px;margin:0 auto;padding:28px 30px;border-radius:6px;font:13px/1.45 Inter,Arial,sans-serif}
@@ -133,6 +150,7 @@
                 <p>EVALUACIÓN DIAGNÓSTICA DE SALIDA - COMUNICACIÓN 2026</p>
             </div>
         </div>
+        <button class="btn btn-secondary" id="btnAdmin" style="padding:8px 14px;font-size:12px;">🔒 Administrador</button>
         <div class="status-badge" id="statusBadge"><span class="sync-dot" id="syncDot" style="background:#f97316;box-shadow:0 0 8px #f97316;"></span> <span id="statusText">Conectando...</span></div>
     </div>
 </div>
@@ -164,9 +182,9 @@
                 <button class="btn btn-primary"   id="btnGenerar">📋 GENERAR TABLA</button>
                 <button class="btn btn-success"   id="btnGuardar">☁️ GUARDADO AUTOMÁTICO</button>
                 <button class="btn btn-secondary" id="btnExportarExcel">📊 EXPORTAR EXCEL</button>
-                <button class="btn btn-info"      id="btnImportar">📥 IMPORTAR EXCEL</button>
+                <button class="btn btn-info solo-admin" id="btnImportar">📥 IMPORTAR EXCEL</button>
                 <button class="btn btn-primary"   id="btnReporte">📑 REPORTE COMPLETO (PDF / EXCEL)</button>
-                <button class="btn btn-info"      id="btnImportarTodo" title="Excel con columnas: Apellidos y nombres, Grado, Sección">👥 IMPORTAR LISTA COMPLETA (TODA LA IE)</button>
+                <button class="btn btn-info solo-admin" id="btnImportarTodo" title="Excel con columnas: Apellidos y nombres, Grado, Sección">👥 IMPORTAR LISTA COMPLETA (TODA LA IE)</button>
                 <input type="file" id="inputListaTodo" accept=".xlsx,.xls,.csv" style="display:none">
                 <input type="file" id="inputImportar" accept=".xlsx,.xlsm,.xls,.csv">
                 <input type="file" id="inputMatriz" accept=".xlsx,.xlsm,.xls" style="display:none">
@@ -185,7 +203,7 @@
                 </table>
             </div>
             <div class="btn-group" style="margin-top:16px;">
-                <button class="btn btn-secondary" id="btnAgregarEstudiante">➕ AGREGAR ESTUDIANTE</button>
+                <button class="btn btn-secondary solo-admin" id="btnAgregarEstudiante">➕ AGREGAR ESTUDIANTE</button>
             </div>
         </div>
     </div>
@@ -205,8 +223,8 @@
             <div class="tab-btn" data-tab="Reporte">📑 REPORTE POR ESTUDIANTE</div>
             <div class="tab-btn" data-tab="Analisis">🧩 POR CAPACIDAD</div>
             <div class="tab-btn" data-tab="Consolidado">🏫 CONSOLIDADO</div>
-            <div class="tab-btn" data-tab="Institucional">🏛️ RESUMEN DE LA IE</div>
-            <div class="tab-btn" data-tab="Matriz">⚙️ MATRIZ</div>
+            <div class="tab-btn solo-admin" data-tab="Institucional">🏛️ RESUMEN DE LA IE</div>
+            <div class="tab-btn solo-admin" data-tab="Matriz">⚙️ MATRIZ</div>
         </div>
         <div id="tabGraficos" class="tab-pane active">
             <div class="charts-row">
@@ -408,12 +426,14 @@ document.addEventListener("focusout", () => { setTimeout(() => { if(renderPendie
 
 function renderEstudiantes() {
     const tbody = document.getElementById("tbodyEstudiantes");
-    tbody.innerHTML = lista().map((e, idx) => `
+    tbody.innerHTML = lista().map((e, idx) => esAdmin ? `
         <tr>
             <td>${idx + 1}</td>
             <td><input type="text" class="student-input" value="${escHtml(e.nombre || '')}" placeholder="Nombre completo" onchange="actualizarNombreEstudiante('${e.id}',this.value)"></td>
             <td><button class="btn btn-secondary" style="padding:4px 12px;" onclick="eliminarEstudiante('${e.id}',this)" title="Eliminar">🗑️</button></td>
-        </tr>`).join('') || '<tr><td colspan="3" style="color:#5b6a8c;">Aún no hay estudiantes. Agrégalos o importa la lista desde Excel.</td></tr>';
+        </tr>` : `
+        <tr><td>${idx + 1}</td><td style="text-align:left;">${escHtml(e.nombre || 'Sin nombre')}</td><td style="color:#5b6a8c;font-size:11px;">—</td></tr>`).join('')
+        || `<tr><td colspan="3" style="color:#5b6a8c;">${esAdmin ? 'Aún no hay estudiantes. Usa 👥 Importar lista completa.' : 'Esta sección aún no tiene estudiantes. Pide al administrador que cargue la lista.'}</td></tr>`;
 }
 
 /* ═══════════════════════════════════════  GUARDADO POR CELDA  ═══════════════════════════ */
@@ -440,8 +460,8 @@ function escribir(ruta, valor) {
 function nuevoId() { return db && refSeccion ? refSeccion.child("alumnos").push().key : "l" + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
 function siguienteN() { return lista().reduce((m,a)=>Math.max(m,a.n||0),0) + 1; }
 
-window.actualizarNombreEstudiante = (id, valor) => { escribir(`alumnos/${id}/nombre`, valor.trim()); };
-window.eliminarEstudiante = (id, btn) => {
+window.actualizarNombreEstudiante = (id, valor) => { if(!esAdmin) return; escribir(`alumnos/${id}/nombre`, valor.trim()); };
+window.eliminarEstudiante = (id, btn) => { if(!esAdmin) return;
     if(btn.dataset.ok !== "1") { btn.dataset.ok = "1"; btn.textContent = "¿Seguro?"; setTimeout(()=>{ btn.dataset.ok=""; btn.textContent="🗑️"; }, 3000); return; }
     escribir(`alumnos/${id}`, null);
 };
@@ -1417,7 +1437,43 @@ function importarListaCompleta(file) {
     reader.readAsArrayBuffer(file);
 }
 
+
+/* ═══════════════════════════════════════  MODO ADMINISTRADOR  ═══════════════════════════
+   Muestra las opciones de gestión (lista de estudiantes, matriz, resumen de la IE).
+   La clave se guarda solo como huella (hash), no en texto. */
+const ADMIN_HASH = "51a83a0ec5f7";
+const huella = (str, seed = 148) => { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+    for(let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16); };
+let esAdmin = false;
+try { esAdmin = sessionStorage.getItem("admin148") === ADMIN_HASH; } catch(_) {}
+function aplicarModo() {
+    document.body.classList.toggle("es-admin", esAdmin);
+    const b = document.getElementById("btnAdmin"); if(b) b.textContent = esAdmin ? "🔓 Administrador · Salir" : "🔒 Administrador";
+    const activo = document.querySelector(".tab-btn.active");
+    if(!esAdmin && activo && activo.classList.contains("solo-admin")) document.querySelector('.tab-btn[data-tab="Graficos"]').click();
+    renderTodo();
+}
+function abrirAdmin() {
+    if(esAdmin) { esAdmin = false; try { sessionStorage.removeItem("admin148"); } catch(_) {} aplicarModo(); mostrarToast("🔒 Saliste del modo administrador", "info"); return; }
+    document.getElementById("admModal").style.display = "flex"; const i = document.getElementById("admClave"); i.value = ""; document.getElementById("admMsg").textContent = ""; setTimeout(() => i.focus(), 50);
+}
+function validarAdmin(e) {
+    e.preventDefault();
+    const v = document.getElementById("admClave").value;
+    if(huella(v) === ADMIN_HASH) {
+        esAdmin = true; try { sessionStorage.setItem("admin148", ADMIN_HASH); } catch(_) {}
+        document.getElementById("admModal").style.display = "none"; aplicarModo(); mostrarToast("🔓 Modo administrador activado", "success");
+    } else { document.getElementById("admMsg").textContent = "Clave incorrecta"; document.getElementById("admClave").select(); }
+}
+
 /* ═══════════════════════════════════════  EVENTOS  ══════════════════════════════════════ */
+document.getElementById("btnAdmin").onclick = abrirAdmin;
+document.getElementById("admForm").addEventListener("submit", validarAdmin);
+document.getElementById("admCancelar").onclick = () => document.getElementById("admModal").style.display = "none";
+aplicarModo();
 document.getElementById("btnImportarTodo").onclick = () => document.getElementById("inputListaTodo").click();
 document.getElementById("inputListaTodo").onchange = (e) => { const f = e.target.files[0]; if(f) { importarListaCompleta(f); e.target.value = ""; } };
 document.getElementById("btnReporte").onclick = abrirReporte;
@@ -1431,7 +1487,7 @@ iniciarFirebase();
 document.getElementById("btnGenerar").onclick       = generarTabla;
 document.getElementById("btnGuardar").onclick       = () => mostrarToast(db ? (pendientes ? "🔄 Guardando cambios…" : "✅ Todo está guardado: cada cambio se guarda al instante") : "💾 Modo local: guardado en este equipo", "success");
 document.getElementById("btnExportarExcel").onclick = exportarExcel;
-document.getElementById("btnAgregarEstudiante").onclick = () => { escribir(`alumnos/${nuevoId()}`, { n: siguienteN(), nombre: "" }); };
+document.getElementById("btnAgregarEstudiante").onclick = () => { if(!esAdmin) return; escribir(`alumnos/${nuevoId()}`, { n: siguienteN(), nombre: "" }); };
 document.getElementById("btnImportar").onclick = () => document.getElementById("inputImportar").click();
 document.getElementById("inputMatriz").onchange = (e) => { const f = e.target.files[0]; if(f) { cargarMatrizExcel(f); e.target.value = ""; } };
 escucharMatrices();
