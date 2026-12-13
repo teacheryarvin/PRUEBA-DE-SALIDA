@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>IE N° 0148 | Evaluación Diagnóstica de Salida - Comunicación 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #0f1117; color: #f1f5f9; line-height: 1.5; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #1e212c; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #f97316; border-radius: 10px; }
+        .header { background: rgba(22,25,34,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid #2a2e3d; position: sticky; top: 0; z-index: 100; padding: 16px 24px; }
+        .header-container { max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+        .logo-area { display: flex; align-items: center; gap: 16px; }
+        .logo-icon { width: 48px; height: 48px; background: linear-gradient(135deg, #f97316, #ea580c); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; }
+        .title h1 { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; background: linear-gradient(135deg, #fff, #94a3b8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .title p { font-size: 11px; color: #f97316; letter-spacing: 1px; }
+        .status-badge { background: #1e212c; padding: 6px 16px; border-radius: 40px; border: 1px solid #2a2e3d; font-size: 12px; display: flex; align-items: center; gap: 8px; }
+        .sync-dot { width: 10px; height: 10px; background: #10b981; border-radius: 50%; box-shadow: 0 0 8px #10b981; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+        .main { max-width: 1400px; margin: 0 auto; padding: 24px; }
+        .card { background: #161922; border: 1px solid #2a2e3d; border-radius: 20px; margin-bottom: 28px; overflow: hidden; }
+        .card-header { padding: 18px 24px; background: #1a1d27; border-bottom: 1px solid #2a2e3d; display: flex; align-items: center; gap: 12px; }
+        .card-icon { width: 40px; height: 40px; background: rgba(249,115,22,0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+        .card-header h2 { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; }
+        .card-body { padding: 24px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 24px; }
+        .input-group label { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; color: #5b6a8c; margin-bottom: 6px; letter-spacing: 0.5px; }
+        .input-group select, .input-group input { width: 100%; padding: 12px 14px; background: #1e212c; border: 1px solid #2a2e3d; border-radius: 12px; color: #f1f5f9; font-size: 14px; font-weight: 500; cursor: pointer; }
+        .input-group select:focus, .input-group input:focus { outline: none; border-color: #f97316; box-shadow: 0 0 0 3px rgba(249,115,22,0.2); }
+        .btn-group { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+        .btn { padding: 12px 24px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-primary { background: linear-gradient(135deg, #f97316, #ea580c); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); }
+        .btn-secondary { background: #1e212c; color: #94a3b8; border: 1px solid #2a2e3d; }
+        .btn-secondary:hover { border-color: #f97316; color: #f97316; transform: translateY(-2px); }
+        .btn-success { background: rgba(16,185,129,0.15); color: #10b981; border: 1px solid rgba(16,185,129,0.25); }
+        .btn-success:hover { background: rgba(16,185,129,0.25); transform: translateY(-2px); }
+        .btn-info { background: rgba(99,102,241,0.15); color: #818cf8; border: 1px solid rgba(99,102,241,0.25); }
+        .btn-info:hover { background: rgba(99,102,241,0.25); transform: translateY(-2px); }
+        .table-wrapper { overflow-x: auto; border-radius: 12px; max-height: 600px; overflow-y: auto; }
+        .data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        .data-table th { background: #1e212c; padding: 12px 8px; text-align: center; font-size: 10px; font-weight: 600; text-transform: uppercase; color: #5b6a8c; position: sticky; top: 0; z-index: 10; }
+        .data-table th:first-child { text-align: left; position: sticky; left: 0; background: #1e212c; z-index: 20; }
+        .data-table td { padding: 8px; text-align: center; border-bottom: 1px solid #2a2e3d; }
+        .data-table td:first-child { text-align: left; font-weight: 500; position: sticky; left: 0; background: #161922; }
+        .data-table select { width: 110px; padding: 6px; background: #1e212c; border: 1px solid #2a2e3d; border-radius: 6px; color: #f1f5f9; font-size: 11px; }
+        .student-input { width: 200px !important; text-align: left !important; }
+        .charts-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 24px; margin-bottom: 28px; }
+        .chart-card { background: #1a1d27; border-radius: 16px; padding: 20px; border: 1px solid #2a2e3d; }
+        .chart-title { font-size: 14px; font-weight: 700; text-transform: uppercase; color: #5b6a8c; margin-bottom: 20px; text-align: center; }
+        .chart-container { height: 280px; position: relative; }
+        .refuerzo-card { background: #1e212c; border-radius: 16px; padding: 20px; margin-top: 20px; border-left: 4px solid #f97316; }
+        .refuerzo-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 20px; }
+        .stat-box { background: #161922; border-radius: 12px; padding: 16px; text-align: center; border: 1px solid #2a2e3d; }
+        .stat-number { font-size: 28px; font-weight: 800; color: #f97316; }
+        .footer { text-align: center; padding: 24px; border-top: 1px solid #2a2e3d; background: #161922; margin-top: 20px; }
+        .footer-name { font-weight: 700; color: #f97316; margin-bottom: 4px; }
+        .footer-cargo, .footer-version { font-size: 12px; color: #5b6a8c; }
+        .tab-buttons { display: flex; overflow-x: auto; gap: 4px; background: #1a1d27; border-bottom: 1px solid #2a2e3d; padding: 0 20px; }
+        .tab-btn { white-space: nowrap; padding: 14px 24px; font-size: 12px; font-weight: 600; text-transform: uppercase; cursor: pointer; color: #5b6a8c; border-bottom: 2px solid transparent; }
+        .tab-btn.active { color: #f97316; border-bottom-color: #f97316; }
+        .tab-pane { display: none; padding: 24px; }
+        .tab-pane.active { display: block; }
+
+        /* ── TOAST ── */
+        #toastContainer { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+        .toast { background: #1e212c; border: 1px solid #2a2e3d; border-left: 4px solid #f97316; border-radius: 12px; padding: 14px 20px; font-size: 13px; font-weight: 500; color: #f1f5f9; box-shadow: 0 8px 24px rgba(0,0,0,0.4); opacity: 0; transform: translateX(60px); transition: all 0.35s cubic-bezier(.4,0,.2,1); pointer-events: auto; max-width: 340px; }
+        .toast.show { opacity: 1; transform: translateX(0); }
+        .toast.success { border-left-color: #10b981; }
+        .toast.error   { border-left-color: #ef4444; }
+        .toast.info    { border-left-color: #818cf8; }
+
+        /* ── IMPORTAR ── */
+        #inputImportar { display: none; }
+        .drop-zone { border: 2px dashed #2a2e3d; border-radius: 12px; padding: 20px; text-align: center; color: #5b6a8c; font-size: 13px; margin-top: 12px; cursor: pointer; transition: border-color 0.2s; }
+        .drop-zone:hover { border-color: #f97316; color: #f97316; }
+
+        /* ── VIRTUAL SCROLL ── */
+        .virtual-scroll-container { max-height: 600px; overflow-y: auto; border-radius: 12px; }
+
+        /* ── NIVELES DE LOGRO ── */
+        .nivel-AD { background: rgba(99,102,241,0.2); color: #818cf8; border: 1px solid rgba(99,102,241,0.4); padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: 11px; }
+        .nivel-A  { background: rgba(16,185,129,0.2); color: #10b981; border: 1px solid rgba(16,185,129,0.4); padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: 11px; }
+        .nivel-B  { background: rgba(251,191,36,0.2);  color: #fbbf24; border: 1px solid rgba(251,191,36,0.4);  padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: 11px; }
+        .nivel-C  { background: rgba(239,68,68,0.2);   color: #ef4444; border: 1px solid rgba(239,68,68,0.4);   padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: 11px; }
+        .charts-row-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; margin-bottom: 28px; }
+
+        @media (max-width: 900px) { .main { padding: 16px; } .charts-row { grid-template-columns: 1fr; } .charts-row-3 { grid-template-columns: 1fr; } .student-input { width: 140px !important; } }
+        @media print { body { background: white; color: black; } .btn, .btn-group, .status-badge, .footer, .header, .tab-buttons, #cardEstudiantes, #cardEvaluacion, .card:first-of-type, .input-group { display: none !important; } .tab-pane:not(.active) { display:none !important; } .card, .refuerzo-card, .stat-box, .data-table td, .data-table th { background: white !important; color: black !important; } .table-wrapper { max-height:none; overflow:visible; } }
+    </style>
+</head>
+<body>
+
+<div id="toastContainer"></div>
+<style>
+#repModal{display:none;position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.75);overflow:auto;padding:20px 12px}
+#repBar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:10px;background:#161922;border:1px solid #2a2e3d;border-radius:14px;max-width:900px;margin:0 auto 14px}
+.rp{background:#fff;color:#111;max-width:860px;margin:0 auto;padding:28px 30px;border-radius:6px;font:13px/1.45 Inter,Arial,sans-serif}
+.rp-h{display:flex;justify-content:space-between;gap:12px;border-bottom:3px solid #f97316;padding-bottom:10px;margin-bottom:6px;font-size:13px}
+.rp h2{font-size:16px;margin:20px 0 8px;color:#c2410c;page-break-after:avoid}
+.rp-t{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:11.5px}
+.rp-t th{background:#f97316;color:#fff;padding:6px;text-align:left;font-weight:600}
+.rp-t td{border-bottom:1px solid #e2e8f0;padding:5px 6px;vertical-align:top}
+.rp-t tr:nth-child(even) td{background:#f8fafc}
+.rp-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.rp-g{page-break-inside:avoid;margin:6px 0}
+.rp-g img{display:block;max-width:100%;border:1px solid #e2e8f0;border-radius:4px}
+.rp-n{font-size:11px;color:#475569}
+@media(max-width:700px){.rp-2{grid-template-columns:1fr}.rp{padding:16px}}
+@media print{body.rep-print>*:not(#repModal){display:none!important}#repModal{position:static;background:#fff;padding:0;overflow:visible;display:block!important}#repBar{display:none!important}.rp{max-width:none;padding:0}}
+</style>
+<div id="repModal"><div id="repBar">
+  <button class="btn btn-primary" id="btnRepPDF">📄 DESCARGAR PDF</button>
+  <button class="btn btn-success" id="btnRepXLS">📊 DESCARGAR EXCEL</button>
+  <button class="btn btn-info" id="btnRepCopiar">📋 COPIAR RESUMEN</button>
+  <button class="btn btn-secondary" id="btnRepPrint">🖨️ IMPRIMIR</button>
+  <button class="btn btn-secondary" id="btnRepCerrar">✖ CERRAR</button>
+</div><div id="repCuerpo"></div></div>
+
+
+<div class="header">
+    <div class="header-container">
+        <div class="logo-area">
+            <div class="logo-icon">IE</div>
+            <div class="title">
+                <h1>IE N° 0148 VÍCTOR RAÚL HAYA DE LA TORRE</h1>
+                <p>EVALUACIÓN DIAGNÓSTICA DE SALIDA - COMUNICACIÓN 2026</p>
+            </div>
+        </div>
+        <div class="status-badge" id="statusBadge"><span class="sync-dot" id="syncDot" style="background:#f97316;box-shadow:0 0 8px #f97316;"></span> <span id="statusText">Conectando...</span></div>
+    </div>
+</div>
+
+<div class="main">
+    <!-- CONFIGURACIÓN -->
+    <div class="card">
+        <div class="card-header"><div class="card-icon">⚙️</div><h2>CONFIGURACIÓN</h2></div>
+        <div class="card-body">
+            <div class="grid-4">
+                <div class="input-group"><label>📚 GRADO</label>
+                    <select id="grado">
+                        <option>1°</option><option>2°</option><option>3°</option><option>4°</option><option>5°</option>
+                    </select>
+                </div>
+                <div class="input-group"><label>📌 SECCIÓN</label>
+                    <select id="seccion">
+                        <option>A</option><option>B</option><option>C</option><option>D</option><option>E</option>
+                    </select>
+                </div>
+                <div class="input-group"><label>📖 EVALUACIÓN</label>
+                    <select id="tipoEvaluacion">
+                        <option value="lectura">LECTURA (A,B,C,D,N/R)</option>
+                        <option value="escritura">ESCRITURA (Adecuada/Parcial/Inadecuada)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-primary"   id="btnGenerar">📋 GENERAR TABLA</button>
+                <button class="btn btn-success"   id="btnGuardar">☁️ GUARDADO AUTOMÁTICO</button>
+                <button class="btn btn-secondary" id="btnExportarExcel">📊 EXPORTAR EXCEL</button>
+                <button class="btn btn-info"      id="btnImportar">📥 IMPORTAR EXCEL</button>
+                <button class="btn btn-primary"   id="btnReporte">📑 REPORTE COMPLETO (PDF / EXCEL)</button>
+                <button class="btn btn-info"      id="btnImportarTodo" title="Excel con columnas: Apellidos y nombres, Grado, Sección">👥 IMPORTAR LISTA COMPLETA (TODA LA IE)</button>
+                <input type="file" id="inputListaTodo" accept=".xlsx,.xls,.csv" style="display:none">
+                <input type="file" id="inputImportar" accept=".xlsx,.xlsm,.xls,.csv">
+                <input type="file" id="inputMatriz" accept=".xlsx,.xlsm,.xls" style="display:none">
+            </div>
+        </div>
+    </div>
+
+    <!-- ESTUDIANTES -->
+    <div class="card" id="cardEstudiantes" style="display:none;">
+        <div class="card-header"><div class="card-icon">👥</div><h2>REGISTRO DE ESTUDIANTES</h2></div>
+        <div class="card-body">
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead><tr><th>#</th><th>NOMBRES Y APELLIDOS</th><th>ACCIONES</th></tr></thead>
+                    <tbody id="tbodyEstudiantes"></tbody>
+                </table>
+            </div>
+            <div class="btn-group" style="margin-top:16px;">
+                <button class="btn btn-secondary" id="btnAgregarEstudiante">➕ AGREGAR ESTUDIANTE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- EVALUACIÓN -->
+    <div class="card" id="cardEvaluacion" style="display:none;">
+        <div class="card-header"><div class="card-icon">📝</div><h2 id="tituloEvaluacion">EVALUACIÓN DE LECTURA</h2></div>
+        <div class="card-body"><div class="table-wrapper" id="wrapperEvaluacion"></div></div>
+    </div>
+
+    <!-- RESULTADOS -->
+    <div class="card" id="cardResultados" style="display:none;">
+        <div class="tab-buttons">
+            <div class="tab-btn active" data-tab="Graficos">📊 GRÁFICOS</div>
+            <div class="tab-btn" data-tab="Refuerzo">🎯 REFUERZO ESCOLAR</div>
+            <div class="tab-btn" data-tab="Detalle">📋 RESUMEN</div>
+            <div class="tab-btn" data-tab="Reporte">📑 REPORTE POR ESTUDIANTE</div>
+            <div class="tab-btn" data-tab="Analisis">🧩 POR CAPACIDAD</div>
+            <div class="tab-btn" data-tab="Consolidado">🏫 CONSOLIDADO</div>
+            <div class="tab-btn" data-tab="Institucional">🏛️ RESUMEN DE LA IE</div>
+            <div class="tab-btn" data-tab="Matriz">⚙️ MATRIZ</div>
+        </div>
+        <div id="tabGraficos" class="tab-pane active">
+            <div class="charts-row">
+                <div class="chart-card"><div class="chart-title" id="chartTitlePorcentaje">PORCENTAJE DE RESPUESTAS</div><div class="chart-container"><canvas id="chartPorcentaje"></canvas></div></div>
+                <div class="chart-card"><div class="chart-title" id="chartTitleCantidad">CANTIDAD DE RESPUESTAS</div><div class="chart-container"><canvas id="chartCantidad"></canvas></div></div>
+            </div>
+            <div class="charts-row-3">
+                <div class="chart-card"><div class="chart-title" id="chartTitleNiveles">🏅 NIVELES DE LOGRO POR SECCIÓN</div><div class="chart-container"><canvas id="chartNiveles"></canvas></div></div>
+                <div class="chart-card" id="cardResumenNiveles"><div class="chart-title">📊 DISTRIBUCIÓN DE NIVELES</div><div id="resumenNivelesHTML" style="padding-top:8px;"></div></div>
+            </div>
+        </div>
+        <div id="tabRefuerzo" class="tab-pane"><div id="contenidoRefuerzo"></div></div>
+        <div id="tabDetalle" class="tab-pane"><div id="contenidoDetalle"></div></div>
+        <div id="tabReporte" class="tab-pane"><div id="contenidoReporte"></div></div>
+        <div id="tabAnalisis" class="tab-pane"><div id="contenidoAnalisis"></div></div>
+        <div id="tabConsolidado" class="tab-pane"><div id="contenidoConsolidado"></div></div>
+        <div id="tabInstitucional" class="tab-pane"><div id="contenidoInstitucional"></div></div>
+        <div id="tabMatriz" class="tab-pane"><div id="contenidoMatriz"></div></div>
+    </div>
+</div>
+
+<div class="footer">
+    <div class="footer-name">Elaborado por: Yarvin RS</div>
+    <div class="footer-cargo">Profesor de innovación pedagógica</div>
+    <div class="footer-version">Sistema v6 | Evaluación de salida | Firebase en vivo con guardado por celda | Matriz, reporte por estudiante y análisis por capacidad</div>
+</div>
+
+<!-- Firebase compat (debe cargarse antes del script principal) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+/* ═══════════════════════════════════════
+   DATOS DE LECTURA (1° a 5°) — 3 textos × 6 preguntas
+═══════════════════════════════════════ */
+const lecturaData = {
+    "1°": { textos: [
+        { nombre: "La Escuela Italiana del Renacimiento", preguntas: ["C","C","B","C","A","A"] },
+        { nombre: "Cartas al alcalde",                   preguntas: ["C","A","B","C","C","D"] },
+        { nombre: "La mujer canario",                    preguntas: ["B","B","D","B","B","C"] }
+    ]},
+    "2°": { textos: [
+        { nombre: "Fabricación del papel reciclado", preguntas: ["A","A","C","B","D","C"] },
+        { nombre: "Impacto de los plásticos",        preguntas: ["C","D","A","D","A","C"] },
+        { nombre: "Educación virtual",               preguntas: ["B","A","C","A","C","A"] }
+    ]},
+    "3°": { textos: [
+        { nombre: "La irrupción de lo mágico", preguntas: ["B","C","A","B","B","C"] },
+        { nombre: "El geógrafo",               preguntas: ["B","A","A","B","B","A"] },
+        { nombre: "Hoteles flotantes",         preguntas: ["C","A","B","D","A","C"] }
+    ]},
+    "4°": { textos: [
+        { nombre: "La ciencia en la era de la IA",  preguntas: ["D","D","A","C","A","D"] },
+        { nombre: "La sequía en el Altiplano",      preguntas: ["A","B","D","C","B","A"] },
+        { nombre: "Tres pasos para tu carrera",     preguntas: ["A","C","D","D","A","C"] }
+    ]},
+    "5°": { textos: [
+        { nombre: "El megapuerto de Chancay - El atractivo del puerto de Chancay", preguntas: ["C","B","D","A","C","B"] },
+        { nombre: "Las personas en el PEN al 2036 - Jóvenes y adultos",            preguntas: ["B","D","A","B","C","A"] },
+        { nombre: "Educación financiera acceso a servicios para todos los peruanos",preguntas: ["A","C","C","C","C","B"] }
+    ]}
+};
+
+/* Escritura: 7 desempeños, como la MATRIZ DRELM (C1-CA1-1 … C1-CA3-2) */
+const escrituraPreguntas = [
+    "CA1-1 Adecúa el texto a la situación comunicativa",
+    "CA1-2 Mantiene el registro formal adaptándose a los destinatarios",
+    "CA1-3 Adecúa el texto al género discursivo",
+    "CA2-1 Ordena las ideas sin contradicciones, digresiones ni vacíos",
+    "CA2-2 Establece relaciones lógicas con referentes y conectores",
+    "CA3-1 Utiliza la puntuación para dar sentido a su texto",
+    "CA3-2 Utiliza recursos ortográficos (grafías, mayúsculas, tildación)"
+];
+const N_LEC = 18, N_ESC = escrituraPreguntas.length, N_TOTAL = N_LEC + N_ESC;
+const critEsc = (g = currentGrado, i) => { const m = getMatriz(g); return m && m[N_LEC+i] ? m[N_LEC+i][0].replace(/^C\d-/,'') + ' ' + m[N_LEC+i][4] : escrituraPreguntas[i]; };
+const UMBRAL_PREVIO = 60; // DRELM: menos de 60% = previo al grado
+const IE_NOMBRE = "IE N° 0148 VÍCTOR RAÚL HAYA DE LA TORRE";
+
+/* MATRIZ DRELM por grado: [pregunta, situación, competencia, capacidad, desempeño, valor del ítem]
+   1° a 5° vienen incluidas (Excel y orientaciones oficiales). 2°–5°: botón "CARGAR MATRIZ DRELM" lee la hoja MATRIZ del Excel oficial. */
+const MATRIZ_BASE = { "5°": [["C5-P 1", "El megapuerto de Chancay (Tang) / El atractivo del puerto de Chancay", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Deduce relaciones lógicas de causa y efecto", "C"], ["C5-P 2", "El megapuerto de Chancay (Tang) / El atractivo del puerto de Chancay", "Lee diversos tipos de textos escritos en su lengua materna", "Reflexiona y evalúa la forma, el contenido y contexto del texto", "Distingue hechos y opiniones en un texto", "B"], ["C5-P 3", "El megapuerto de Chancay (Tang) / El atractivo del puerto de Chancay", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Establece semejanzas y diferencias", "D"], ["C5-P 4", "El megapuerto de Chancay (Tang) / El atractivo del puerto de Chancay", "Lee diversos tipos de textos escritos en su lengua materna", "Reflexiona y evalúa la forma, el contenido y contexto del texto", "Aplica el contenido del texto a otras situaciones", "A"], ["C5-P 5", "El megapuerto de Chancay (Tang) / El atractivo del puerto de Chancay", "Lee diversos tipos de textos escritos en su lengua materna", "Reflexiona y evalúa la forma, el contenido y contexto del texto", "Aplica el contenido del texto a otras situaciones", "C"], ["C5-P 6", "El megapuerto de Chancay (Tang) / El atractivo del puerto de Chancay", "Lee diversos tipos de textos escritos en su lengua materna", "Obtiene información del texto escrito", "Identifica información explícita y relevante", "B"], ["C5-P 7", "Las personas en el PEN al 2036 - Jóvenes y adultos", "Lee diversos tipos de textos escritos en su lengua materna", "Obtiene información del texto escrito", "Identifica información explícita y relevante", "B"], ["C5-P 8", "Las personas en el PEN al 2036 - Jóvenes y adultos", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Deduce el tema", "D"], ["C5-P 9", "Las personas en el PEN al 2036 - Jóvenes y adultos", "Lee diversos tipos de textos escritos en su lengua materna", "Obtiene información del texto escrito", "Integra información explícita y relevante", "A"], ["C5-P 10", "Las personas en el PEN al 2036 - Jóvenes y adultos", "Lee diversos tipos de textos escritos en su lengua materna", "Reflexiona y evalúa la forma, el contenido y contexto del texto", "Evalúa el contenido del texto", "B"], ["C5-P 11", "Las personas en el PEN al 2036 - Jóvenes y adultos", "Lee diversos tipos de textos escritos en su lengua materna", "Reflexiona y evalúa la forma, el contenido y contexto del texto", "Distingue hechos y opiniones en un texto", "C"], ["C5-P 12", "Las personas en el PEN al 2036 - Jóvenes y adultos", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Deduce el propósito comunicativo", "A"], ["C5-P 13", "Educación financiera acceso a servicios para todos los peruanos", "Lee diversos tipos de textos escritos en su lengua materna", "Obtiene información del texto escrito", "Integra información explícita y relevante", "A"], ["C5-P 14", "Educación financiera acceso a servicios para todos los peruanos", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Deduce relaciones lógicas de causa y efecto", "C"], ["C5-P 15", "Educación financiera acceso a servicios para todos los peruanos", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Elabora conclusiones a partir de información del texto", "C"], ["C5-P 16", "Educación financiera acceso a servicios para todos los peruanos", "Lee diversos tipos de textos escritos en su lengua materna", "Reflexiona y evalúa la forma, el contenido y contexto del texto", "Evalúa el contenido del texto (validez de los argumentos)", "C"], ["C5-P 17", "Educación financiera acceso a servicios para todos los peruanos", "Lee diversos tipos de textos escritos en su lengua materna", "Reflexiona y evalúa la forma, el contenido y contexto del texto", "Explica la función de una parte del texto en relación con el sentido global", "C"], ["C5-P 18", "Educación financiera acceso a servicios para todos los peruanos", "Lee diversos tipos de textos escritos en su lengua materna", "Obtiene información del texto escrito", "Identifica información explícita y relevante", "B"], ["C5-CA1-1", "Artículo de opinión: Clases virtuales por APEC 2024", "Escribe diversos tipos de textos en su lengua materna", "Adecúa el texto a la situación comunicativa", "Adecuación al tipo textual: adecúa el texto a la situación comunicativa considerando las características más comunes del tipo textual", "ADECUADA"], ["C5-CA1-2", "Artículo de opinión: Clases virtuales por APEC 2024", "Escribe diversos tipos de textos en su lengua materna", "Adecúa el texto a la situación comunicativa", "Registro: elige estratégicamente el registro formal o informal adaptándose a los destinatarios", "ADECUADA"], ["C5-CA2-1", "Artículo de opinión: Clases virtuales por APEC 2024", "Escribe diversos tipos de textos en su lengua materna", "Organiza y desarrolla las ideas de forma coherente y cohesionada", "Coherencia: ordena las ideas en torno a un tema sin contradicciones, digresiones, repeticiones innecesarias ni vacíos de información", "ADECUADA"], ["C5-CA2-2", "Artículo de opinión: Clases virtuales por APEC 2024", "Escribe diversos tipos de textos en su lengua materna", "Organiza y desarrolla las ideas de forma coherente y cohesionada", "Cohesión: establece diversas relaciones lógicas entre las ideas a través del uso preciso de referentes y conectores", "ADECUADA"], ["C5-CA2-3", "Artículo de opinión: Clases virtuales por APEC 2024", "Escribe diversos tipos de textos en su lengua materna", "Organiza y desarrolla las ideas de forma coherente y cohesionada", "Argumentación: utiliza marcadores de argumentación y contraargumentación con el fin de producir efectos en el lector, como la persuasión o la verosimilitud, entre otros", "ADECUADA"], ["C5-CA3-1", "Artículo de opinión: Clases virtuales por APEC 2024", "Escribe diversos tipos de textos en su lengua materna", "Utiliza convenciones del lenguaje escrito de forma pertinente", "Recursos de puntuación: utiliza la puntuación para dar sentido a su texto", "ADECUADA"], ["C5-CA3-2", "Artículo de opinión: Clases virtuales por APEC 2024", "Escribe diversos tipos de textos en su lengua materna", "Utiliza convenciones del lenguaje escrito de forma pertinente", "Recursos ortográficos: utiliza recursos ortográficos (el uso de grafías, las mayúsculas y las reglas de tildación) para dar sentido a su texto", "ADECUADA"]], "4°": [["C4-P 1", "La ciencia en la era de la IA/La inteligencia artificial en la gestión del capital humano", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Deduce relaciones lógicas de causa y efecto", "D"], ["C4-P 2", "La ciencia en la era de la IA/La inteligencia artificial en la gestión del capital humano", "Lee diversos tipos de textos escritos en su lengua materna", "Reflexiona y evalúa la forma, el contenido y contexto del texto", "Distingue hechos y opiniones en un texto", "D"], ["C4-P 3", "La ciencia en la era de la IA/La inteligencia artificial en la gestión del capital humano", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Establece semejanzas y diferencias", "A"], ["C4-P 4", "La ciencia en la era de la IA/La inteligencia artificial en la gestión del capital humano", "Lee diversos tipos de textos escritos en su lengua materna", "Reflexiona y evalúa la forma, el contenido y contexto del texto", "Aplica el contenido del texto a otras situaciones", "C"], ["C4-P 5", "La ciencia en la era de la IA/La inteligencia artificial en la gestión del capital humano", "Lee diversos tipos de textos escritos en su lengua materna", "Reflexiona y evalúa la forma, el contenido y contexto del texto", "Aplica el contenido del texto a otras situaciones", "A"], ["C4-P 6", "La ciencia en la era de la IA/La inteligencia artificial en la gestión del capital humano", "Lee diversos tipos de textos escritos en su lengua materna", "Obtiene información del texto escrito", "Identifica información explícita y relevante", "D"], ["C4-P 7", "La sequía en el Altiplano de Puno", "Lee diversos tipos de textos escritos en su lengua materna", "Obtiene información del texto escrito", "Identifica información explícita y relevante", "A"], ["C4-P 8", "La sequía en el Altiplano de Puno", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Deduce el tema", "B"], ["C4-P 9", "La sequía en el Altiplano de Puno", "Lee diversos tipos de textos escritos en su lengua materna", "Obtiene información del texto escrito", "Integra información explícita y relevante", "D"], ["C4-P 10", "La sequía en el Altiplano de Puno", "Lee diversos tipos de textos escritos en su lengua materna", "Reflexiona y evalúa la forma, el contenido y contexto del texto", "Evalúa el contenido del texto", "C"], ["C4-P 11", "La sequía en el Altiplano de Puno", "Lee diversos tipos de textos escritos en su lengua materna", "Reflexiona y evalúa la forma, el contenido y contexto del texto", "Distingue hechos y opiniones en un texto", "B"], ["C4-P 12", "La sequía en el Altiplano de Puno", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Deduce el propósito comunicativo", "A"], ["C4-P 13", "Tres pasos que debes considerar al pensar en tu carrera profesional", "Lee diversos tipos de textos escritos en su lengua materna", "Obtiene información del texto escrito", "Identifica información explícita y relevante", "A"], ["C4-P 14", "Tres pasos que debes considerar al pensar en tu carrera profesional", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Deduce relaciones lógicas de causa y efecto", "C"], ["C4-P 15", "Tres pasos que debes considerar al pensar en tu carrera profesional", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Elabora conclusiones a partir de información del texto", "D"], ["C4-P 16", "Tres pasos que debes considerar al pensar en tu carrera profesional", "Lee diversos tipos de textos escritos en su lengua materna", "Reflexiona y evalúa la forma, el contenido y contexto del texto", "Evalúa el contenido del texto (validez de los argumentos)", "D"], ["C4-P 17", "Tres pasos que debes considerar al pensar en tu carrera profesional", "Lee diversos tipos de textos escritos en su lengua materna", "Reflexiona y evalúa la forma, el contenido y contexto del texto", "Explica la función de una parte del texto en relación con el sentido global", "A"], ["C4-P 18", "Tres pasos que debes considerar al pensar en tu carrera profesional", "Lee diversos tipos de textos escritos en su lengua materna", "Obtiene información del texto escrito", "Identifica información explícita y relevante", "C"], ["C4-CA1-1", "Artículo de opinión: Redes sociales ¿pérdida de tiempo o gran oportunidad?", "Escribe diversos tipos de textos en su lengua materna", "Adecúa el texto a la situación comunicativa", "Adecuación al tipo textual: adecúa el texto a la situación comunicativa considerando las características más comunes del tipo textual", "ADECUADA"], ["C4-CA1-2", "Artículo de opinión: Redes sociales ¿pérdida de tiempo o gran oportunidad?", "Escribe diversos tipos de textos en su lengua materna", "Adecúa el texto a la situación comunicativa", "Registro: elige estratégicamente el registro formal o informal adaptándose a los destinatarios", "ADECUADA"], ["C4-CA2-1", "Artículo de opinión: Redes sociales ¿pérdida de tiempo o gran oportunidad?", "Escribe diversos tipos de textos en su lengua materna", "Organiza y desarrolla las ideas de forma coherente y cohesionada", "Coherencia: ordena las ideas en torno a un tema sin contradicciones, digresiones, repeticiones innecesarias ni vacíos de información", "ADECUADA"], ["C4-CA2-2", "Artículo de opinión: Redes sociales ¿pérdida de tiempo o gran oportunidad?", "Escribe diversos tipos de textos en su lengua materna", "Organiza y desarrolla las ideas de forma coherente y cohesionada", "Cohesión: establece diversas relaciones lógicas entre las ideas a través del uso preciso de referentes y conectores", "ADECUADA"], ["C4-CA2-3", "Artículo de opinión: Redes sociales ¿pérdida de tiempo o gran oportunidad?", "Escribe diversos tipos de textos en su lengua materna", "Organiza y desarrolla las ideas de forma coherente y cohesionada", "Argumentación: utiliza marcadores de argumentación y contraargumentación con el fin de producir efectos en el lector, como la persuasión o la verosimilitud, entre otros", "ADECUADA"], ["C4-CA3-1", "Artículo de opinión: Redes sociales ¿pérdida de tiempo o gran oportunidad?", "Escribe diversos tipos de textos en su lengua materna", "Utiliza convenciones del lenguaje escrito de forma pertinente", "Recursos de puntuación: utiliza la puntuación para dar sentido a su texto", "ADECUADA"], ["C4-CA3-2", "Artículo de opinión: Redes sociales ¿pérdida de tiempo o gran oportunidad?", "Escribe diversos tipos de textos en su lengua materna", "Utiliza convenciones del lenguaje escrito de forma pertinente", "Recursos ortográficos: utiliza recursos ortográficos (el uso de grafías, las mayúsculas y las reglas de tildación) para dar sentido a su texto", "ADECUADA"]], "2°": [["C2-P 1", "Fabricación del papel reciclado", "Lee diversos tipos de textos escritos en su lengua materna", "Obtiene información del texto escrito", "Identifica información explícita y relevante", "A"], ["C2-P 2", "Fabricación del papel reciclado", "Lee diversos tipos de textos escritos en su lengua materna", "Obtiene información del texto escrito", "Identifica información explícita y relevante", "A"], ["C2-P 3", "Fabricación del papel reciclado", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Elabora conclusiones a partir de hechos o afirmaciones del texto", "C"], ["C2-P 4", "Fabricación del papel reciclado", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Elabora conclusiones a partir de hechos o afirmaciones del texto", "B"], ["C2-P 5", "Fabricación del papel reciclado", "Lee diversos tipos de textos escritos en su lengua materna", "Reflexiona y evalúa la forma, el contenido y contexto del texto", "Evalúa la forma y contenido de un texto", "D"], ["C2-P 6", "Fabricación del papel reciclado", "Lee diversos tipos de textos escritos en su lengua materna", "Reflexiona y evalúa la forma, el contenido y contexto del texto", "Explica la función de una parte del texto en relación con el sentido global", "C"], ["C2-P 7", "Opiniones: El impacto de los plásticos en el océano", "Lee diversos tipos de textos escritos en su lengua materna", "Obtiene información del texto escrito", "Identifica información explícita y relevante", "C"], ["C2-P 8", "Opiniones: El impacto de los plásticos en el océano", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Elabora conclusiones a partir de hechos o afirmaciones del texto", "D"], ["C2-P 9", "Opiniones: El impacto de los plásticos en el océano", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Deduce la postura del autor de un texto", "A"], ["C2-P 10", "Opiniones: El impacto de los plásticos en el océano", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Establece semejanzas y diferencias", "D"], ["C2-P 11", "Opiniones: El impacto de los plásticos en el océano", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Deduce el significado de palabras o expresiones según el contexto", "A"], ["C2-P 12", "Opiniones: El impacto de los plásticos en el océano", "Lee diversos tipos de textos escritos en su lengua materna", "Reflexiona y evalúa la forma, el contenido y contexto del texto", "Aplica el contenido del texto a otras situaciones", "C"], ["C2-P 13", "La educación virtual transforma", "Lee diversos tipos de textos escritos en su lengua materna", "Obtiene información del texto escrito", "Identifica información explícita y relevante", "B"], ["C2-P 14", "La educación virtual transforma", "Lee diversos tipos de textos escritos en su lengua materna", "Obtiene información del texto escrito", "Integra información explícita y relevante", "A"], ["C2-P 15", "La educación virtual transforma", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Establece semejanzas y diferencias", "C"], ["C2-P 16", "La educación virtual transforma", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Elabora conclusiones a partir de hechos o afirmaciones del texto", "A"], ["C2-P 17", "La educación virtual transforma", "Lee diversos tipos de textos escritos en su lengua materna", "Reflexiona y evalúa la forma, el contenido y contexto del texto", "Explica la función de una parte del texto en relación con el sentido global", "C"], ["C2-P 18", "La educación virtual transforma", "Lee diversos tipos de textos escritos en su lengua materna", "Reflexiona y evalúa la forma, el contenido y contexto del texto", "Evalúa la utilidad de un texto", "A"], ["C2-CA1-1", "Describe un evento significativo de tu localidad (guía de un evento)", "Escribe diversos tipos de textos en su lengua materna", "Adecúa el texto a la situación comunicativa", "Adecuación al tipo textual: adecúa el texto a la situación comunicativa considerando las características del tipo textual", "ADECUADA"], ["C2-CA1-2", "Describe un evento significativo de tu localidad (guía de un evento)", "Escribe diversos tipos de textos en su lengua materna", "Adecúa el texto a la situación comunicativa", "Registro: mantiene el registro formal o informal del texto adaptándose a los destinatarios", "ADECUADA"], ["C2-CA1-3", "Describe un evento significativo de tu localidad (guía de un evento)", "Escribe diversos tipos de textos en su lengua materna", "Adecúa el texto a la situación comunicativa", "Género: adecúa el texto al género discursivo de acuerdo con la situación comunicativa", "ADECUADA"], ["C2-CA2-1", "Describe un evento significativo de tu localidad (guía de un evento)", "Escribe diversos tipos de textos en su lengua materna", "Organiza y desarrolla las ideas de forma coherente y cohesionada", "Coherencia: organiza las ideas en torno a un tema sin repeticiones innecesarias, contradicciones o vacíos de información", "ADECUADA"], ["C2-CA2-2", "Describe un evento significativo de tu localidad (guía de un evento)", "Escribe diversos tipos de textos en su lengua materna", "Organiza y desarrolla las ideas de forma coherente y cohesionada", "Cohesión: establece diversas relaciones lógicas entre las ideas a través del uso adecuado de referentes y conectores", "ADECUADA"], ["C2-CA3-1", "Describe un evento significativo de tu localidad (guía de un evento)", "Escribe diversos tipos de textos en su lengua materna", "Utiliza convenciones del lenguaje escrito de forma pertinente", "Recursos de puntuación: utiliza la puntuación para dar sentido a su texto", "ADECUADA"], ["C2-CA3-2", "Describe un evento significativo de tu localidad (guía de un evento)", "Escribe diversos tipos de textos en su lengua materna", "Utiliza convenciones del lenguaje escrito de forma pertinente", "Recursos ortográficos: utiliza recursos ortográficos (el uso de las mayúsculas y las reglas de tildación) para dar sentido a su texto", "ADECUADA"]], "3°": [["C3-P 1", "La irrupción de lo mágico e insólito en la cotidianidad de la realidad", "Lee diversos tipos de textos escritos en su lengua materna", "Obtiene información del texto escrito", "Identifica información explícita y relevante", "B"], ["C3-P 2", "La irrupción de lo mágico e insólito en la cotidianidad de la realidad", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Deduce relaciones lógicas de causa-efecto", "C"], ["C3-P 3", "La irrupción de lo mágico e insólito en la cotidianidad de la realidad", "Lee diversos tipos de textos escritos en su lengua materna", "Obtiene información del texto escrito", "Identifica información explícita y relevante", "A"], ["C3-P 4", "La irrupción de lo mágico e insólito en la cotidianidad de la realidad", "Lee diversos tipos de textos escritos en su lengua materna", "Reflexiona y evalúa la forma, el contenido y contexto del texto", "Distingue hechos y opiniones en un texto", "B"], ["C3-P 5", "La irrupción de lo mágico e insólito en la cotidianidad de la realidad", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Deduce relaciones lógicas de intención-finalidad", "B"], ["C3-P 6", "La irrupción de lo mágico e insólito en la cotidianidad de la realidad", "Lee diversos tipos de textos escritos en su lengua materna", "Reflexiona y evalúa la forma, el contenido y contexto del texto", "Utiliza ideas del texto para refutar una opinión", "C"], ["C3-P 7", "El geógrafo", "Lee diversos tipos de textos escritos en su lengua materna", "Obtiene información del texto escrito", "Identifica información explícita y relevante", "B"], ["C3-P 8", "El geógrafo", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Deduce el tema", "A"], ["C3-P 9", "El geógrafo", "Lee diversos tipos de textos escritos en su lengua materna", "Obtiene información del texto escrito", "Identifica información explícita y relevante", "A"], ["C3-P 10", "El geógrafo", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Deduce el propósito comunicativo", "B"], ["C3-P 11", "El geógrafo", "Lee diversos tipos de textos escritos en su lengua materna", "Reflexiona y evalúa la forma, el contenido y contexto del texto", "Aplica el contenido del texto a otras situaciones", "B"], ["C3-P 12", "El geógrafo", "Lee diversos tipos de textos escritos en su lengua materna", "Reflexiona y evalúa la forma, el contenido y contexto del texto", "Utiliza ideas del texto para refutar una opinión", "A"], ["C3-P 13", "Los hoteles flotantes de Dubái", "Lee diversos tipos de textos escritos en su lengua materna", "Obtiene información del texto escrito", "Identifica información explícita y relevante", "C"], ["C3-P 14", "Los hoteles flotantes de Dubái", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Deduce los sentimientos, emociones o estados de ánimo sugeridos por el texto", "A"], ["C3-P 15", "Los hoteles flotantes de Dubái", "Lee diversos tipos de textos escritos en su lengua materna", "Obtiene información del texto escrito", "Identifica información explícita y relevante", "B"], ["C3-P 16", "Los hoteles flotantes de Dubái", "Lee diversos tipos de textos escritos en su lengua materna", "Reflexiona y evalúa la forma, el contenido y contexto del texto", "Opina sobre la intención del autor", "D"], ["C3-P 17", "Los hoteles flotantes de Dubái", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Infiere el significado de palabras o expresiones según el contexto", "A"], ["C3-P 18", "Los hoteles flotantes de Dubái", "Lee diversos tipos de textos escritos en su lengua materna", "Reflexiona y evalúa la forma, el contenido y contexto del texto", "Evalúa el uso de recursos formales de un texto", "C"], ["C3-CA1-1", "Noticia: compra de boletos en lugares autorizados", "Escribe diversos tipos de textos en su lengua materna", "Adecúa el texto a la situación comunicativa", "Adecuación al tipo textual: adecúa el texto a la situación comunicativa considerando las características más comunes del tipo textual", "ADECUADA"], ["C3-CA1-2", "Noticia: compra de boletos en lugares autorizados", "Escribe diversos tipos de textos en su lengua materna", "Adecúa el texto a la situación comunicativa", "Registro: elige estratégicamente el registro formal o informal del texto adaptándose a los destinatarios", "ADECUADA"], ["C3-CA1-3", "Noticia: compra de boletos en lugares autorizados", "Escribe diversos tipos de textos en su lengua materna", "Adecúa el texto a la situación comunicativa", "Género: adecúa el texto al género discursivo de acuerdo con la situación comunicativa", "ADECUADA"], ["C3-CA2-1", "Noticia: compra de boletos en lugares autorizados", "Escribe diversos tipos de textos en su lengua materna", "Organiza y desarrolla las ideas de forma coherente y cohesionada", "Coherencia: ordena las ideas en torno a un tema sin digresiones, contradicciones, repeticiones innecesarias ni vacíos de información", "ADECUADA"], ["C3-CA2-2", "Noticia: compra de boletos en lugares autorizados", "Escribe diversos tipos de textos en su lengua materna", "Organiza y desarrolla las ideas de forma coherente y cohesionada", "Cohesión: establece diversas relaciones lógicas entre las ideas a través del uso preciso de referentes y conectores", "ADECUADA"], ["C3-CA3-1", "Noticia: compra de boletos en lugares autorizados", "Escribe diversos tipos de textos en su lengua materna", "Utiliza convenciones del lenguaje escrito de forma pertinente", "Recursos de puntuación: utiliza la puntuación para dar sentido a su texto", "ADECUADA"], ["C3-CA3-2", "Noticia: compra de boletos en lugares autorizados", "Escribe diversos tipos de textos en su lengua materna", "Utiliza convenciones del lenguaje escrito de forma pertinente", "Recursos ortográficos: utiliza recursos ortográficos (grafías, mayúsculas y reglas de tildación) para dar sentido a su texto", "ADECUADA"]], "1°": [["C1-P 1", "La Escuela Italiana del Renacimiento", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Deduce la idea principal", "C"], ["C1-P 2", "La Escuela Italiana del Renacimiento", "Lee diversos tipos de textos escritos en su lengua materna", "Reflexiona y evalúa la forma, el contenido y contexto del texto", "Distingue hechos y opiniones", "C"], ["C1-P 3", "La Escuela Italiana del Renacimiento", "Lee diversos tipos de textos escritos en su lengua materna", "Obtiene información del texto escrito", "Identifica información explícita y relevante", "B"], ["C1-P 4", "La Escuela Italiana del Renacimiento", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Deduce el propósito comunicativo", "C"], ["C1-P 5", "La Escuela Italiana del Renacimiento", "Lee diversos tipos de textos escritos en su lengua materna", "Reflexiona y evalúa la forma, el contenido y contexto del texto", "Explica la función de una parte del texto en relación con el sentido global", "A"], ["C1-P 6", "La Escuela Italiana del Renacimiento", "Lee diversos tipos de textos escritos en su lengua materna", "Reflexiona y evalúa la forma, el contenido y contexto del texto", "Evalúa el uso de recursos formales de un texto", "A"], ["C1-P 7", "Cartas al alcalde", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Establece semejanzas y diferencias", "C"], ["C1-P 8", "Cartas al alcalde", "Lee diversos tipos de textos escritos en su lengua materna", "Obtiene información del texto escrito", "Identifica información explícita y relevante", "A"], ["C1-P 9", "Cartas al alcalde", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Deduce los sentimientos, emociones o estados de ánimo sugeridos por el texto", "B"], ["C1-P 10", "Cartas al alcalde", "Lee diversos tipos de textos escritos en su lengua materna", "Reflexiona y evalúa la forma, el contenido y contexto del texto", "Opina sobre el contenido y la organización del texto", "C"], ["C1-P 11", "Cartas al alcalde", "Lee diversos tipos de textos escritos en su lengua materna", "Reflexiona y evalúa la forma, el contenido y contexto del texto", "Utiliza ideas del texto para apoyar una opinión", "C"], ["C1-P 12", "Cartas al alcalde", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Deduce el significado de palabras o expresiones según el contexto", "D"], ["C1-P 13", "La mujer canario y el origen del maíz", "Lee diversos tipos de textos escritos en su lengua materna", "Obtiene información del texto escrito", "Identifica información explícita y relevante", "B"], ["C1-P 14", "La mujer canario y el origen del maíz", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Deduce los sentimientos, emociones o estados de ánimo sugeridos por el texto", "B"], ["C1-P 15", "La mujer canario y el origen del maíz", "Lee diversos tipos de textos escritos en su lengua materna", "Reflexiona y evalúa la forma, el contenido y contexto del texto", "Utiliza ideas del texto para sustentar una opinión", "D"], ["C1-P 16", "La mujer canario y el origen del maíz", "Lee diversos tipos de textos escritos en su lengua materna", "Obtiene información del texto escrito", "Reconoce la secuencia de hechos o acciones en un texto", "B"], ["C1-P 17", "La mujer canario y el origen del maíz", "Lee diversos tipos de textos escritos en su lengua materna", "Infiere e interpreta información del texto", "Deduce el propósito comunicativo", "B"], ["C1-P 18", "La mujer canario y el origen del maíz", "Lee diversos tipos de textos escritos en su lengua materna", "Reflexiona y evalúa la forma, el contenido y contexto del texto", "Evalúa el uso de recursos formales de un texto", "C"], ["C1-CA1-1", "Carta formal", "Escribe diversos tipos de textos en su lengua materna", "Adecúa el texto a la situación comunicativa", "Adecúa el texto a la situación comunicativa considerando las características más comunes del texto argumentativo", "ADECUADA"], ["C1-CA1-2", "Carta formal", "Escribe diversos tipos de textos en su lengua materna", "Adecúa el texto a la situación comunicativa", "Mantiene el registro formal del texto adaptándose a los destinatarios", "ADECUADA"], ["C1-CA1-3", "Carta formal", "Escribe diversos tipos de textos en su lengua materna", "Adecúa el texto a la situación comunicativa", "Adecúa el texto al género discursivo de acuerdo con la situación comunicativa", "ADECUADA"], ["C1-CA2-1", "Carta formal", "Escribe diversos tipos de textos en su lengua materna", "Organiza y desarrolla las ideas de forma coherente y cohesionada", "Ordena las ideas en torno a un tema sin contradicciones, digresiones, repeticiones innecesarias ni vacíos de información", "ADECUADA"], ["C1-CA2-2", "Carta formal", "Escribe diversos tipos de textos en su lengua materna", "Organiza y desarrolla las ideas de forma coherente y cohesionada", "Establece diversas relaciones lógicas entre las ideas a través del uso preciso de referentes y conectores: causales, enumerativos y consecutivos", "ADECUADA"], ["C1-CA3-1", "Carta formal", "Escribe diversos tipos de textos en su lengua materna", "Utiliza convenciones del lenguaje escrito de forma pertinente", "Utiliza la puntuación para dar sentido a su texto", "ADECUADA"], ["C1-CA3-2", "Carta formal", "Escribe diversos tipos de textos en su lengua materna", "Utiliza convenciones del lenguaje escrito de forma pertinente", "Utiliza recursos ortográficos (el uso de grafías, las mayúsculas y las reglas de tildación) para dar sentido a su texto", "ADECUADA"]] };
+let matrices = { ...MATRIZ_BASE };
+const gKey = g => String(g).replace(/°/g,"");
+const getMatriz = (g = currentGrado) => matrices[g] || null;
+
+/* ═══════════════════════════════════════  ESTADO  ═══════════════════════════════════════
+   Cada estudiante es un registro propio en Firebase:
+   evaluaciones/<grado_seccion>/alumnos/<id> = { n, nombre, L:{0..17}, E:{0..6} }
+   Cada cambio se guarda al instante solo en su celda → dos docentes no se pisan.
+   Valores: "" = sin calificar · "NR" = no respondió
+═══════════════════════════════════════════════════════════════════════════════════════════ */
+let alumnos = {};             // id -> registro
+let currentGrado   = "1°";
+let currentSeccion = "A";
+let currentTipo    = "lectura";
+let seccionCargada = null;    // clave de la sección que se está escuchando
+let chartPorcentaje= null, chartCantidad = null, chartNiveles = null;
+
+const lista = () => Object.entries(alumnos).map(([id,a]) => ({ id, ...a })).sort((a,b) => (a.n||0)-(b.n||0));
+const lecDe = (a,i) => (a.L && a.L[i]) || "";
+const escDe = (a,i) => (a.E && a.E[i]) || "";
+
+/* ═══════════════════════════════════════  TOAST  ════════════════════════════════════════ */
+function mostrarToast(msg, tipo = "default") {
+    const container = document.getElementById("toastContainer");
+    const t = document.createElement("div");
+    t.className = `toast ${tipo}`;
+    t.textContent = msg;
+    container.appendChild(t);
+    requestAnimationFrame(() => { requestAnimationFrame(() => { t.classList.add("show"); }); });
+    setTimeout(() => { t.classList.remove("show"); setTimeout(() => t.remove(), 400); }, 3500);
+}
+function escHtml(s) { return String(s ?? "").replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* ═══════════════════════════════════════  CÁLCULOS  ═════════════════════════════════════ */
+function getNivelLogro(pct) {
+    if(pct >= 90) return "AD";
+    if(pct >= 66) return "A";
+    if(pct >= 50) return "B";
+    return "C";
+}
+function claveGrado(g = currentGrado) {
+    const m = getMatriz(g);
+    if(m) return m.slice(0, N_LEC).map(r => r[5]);
+    const d = lecturaData[g];
+    return d ? d.textos.flatMap(t => t.preguntas) : [];
+}
+/* nombre del texto de cada pregunta (de la matriz si existe) */
+function textoDe(i, g = currentGrado) {
+    const m = getMatriz(g); if(m) return m[i][1];
+    const d = lecturaData[g]; return d ? d.textos[Math.floor(i/6)].nombre : "";
+}
+/* Resultado de un ítem, igual que la hoja EST del Excel DRELM */
+function resItem(a, i, g = currentGrado) {
+    if(i < N_LEC) { const r = lecDe(a,i); if(!r) return ""; if(r==="NR") return "NO RESPONDIDO"; return r === claveGrado(g)[i] ? "CORRECTA" : "INCORRECTA"; }
+    const v = escDe(a, i-N_LEC); if(!v) return ""; return v === "NR" ? "NO RESPONDIDO" : v;
+}
+function calcLectura(a, g = currentGrado) {
+    const k = claveGrado(g); let cor=0, inc=0, nr=0, sin=0;
+    for(let i=0;i<N_LEC;i++){ const r=lecDe(a,i); if(!r) sin++; else if(r==="NR") nr++; else if(r===k[i]) cor++; else inc++; }
+    return { cor, inc, nr, sin, completo: sin===0 };
+}
+function calcEscritura(a) {
+    let ad=0, pa=0, ina=0, nr=0, sin=0;
+    for(let i=0;i<N_ESC;i++){ const v=escDe(a,i); if(!v) sin++; else if(v==="ADECUADA") ad++; else if(v==="PARCIAL") pa++; else if(v==="INADECUADA") ina++; else nr++; }
+    return { ad, pa, ina, nr, sin, completo: sin===0 };
+}
+/* Consolidado DRELM: (correctas + adecuadas + parciales) / 25 */
+function calcConsolidado(a, g = currentGrado) {
+    const L = calcLectura(a, g), E = calcEscritura(a);
+    const pct = (L.cor + E.ad + E.pa) / N_TOTAL * 100;
+    const completo = L.completo && E.completo;
+    return { L, E, pct, completo, previo: completo && pct < UMBRAL_PREVIO };
+}
+
+/* ═══════════════════════════════════════  CHARTS  ═══════════════════════════════════════ */
+function destroyCharts() {
+    if(chartPorcentaje) { chartPorcentaje.destroy(); chartPorcentaje = null; }
+    if(chartCantidad)   { chartCantidad.destroy();   chartCantidad   = null; }
+    if(chartNiveles)    { chartNiveles.destroy();    chartNiveles    = null; }
+}
+function renderChartNiveles(conteo) {
+    const labels = ["🏅 AD", "✅ A", "⚠️ B", "❌ C"];
+    const valores = [conteo.AD||0, conteo.A||0, conteo.B||0, conteo.C||0];
+    const colores = ["#818cf8","#10b981","#fbbf24","#ef4444"];
+    const total   = valores.reduce((a,b)=>a+b,0);
+    document.getElementById("chartTitleNiveles").textContent = `🏅 NIVELES DE LOGRO — ${currentGrado} "${currentSeccion}"`;
+    if(chartNiveles) { chartNiveles.destroy(); chartNiveles = null; }
+    chartNiveles = new Chart(document.getElementById("chartNiveles"), {
+        type: "doughnut",
+        data: { labels, datasets:[{ data: valores, backgroundColor: colores, borderWidth: 2, borderColor:"#1a1d27" }] },
+        options: { responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position:"bottom", labels:{ color:"#94a3b8", font:{ size:12 } } },
+                tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw} estudiantes (${total>0?(ctx.raw/total*100).toFixed(1):0}%)` } } } }
+    });
+    const niveles = ["AD","A","B","C"], iconos = ["🏅","✅","⚠️","❌"];
+    const desc = ["Logro destacado (≥90%)","Logro esperado (66–89%)","En proceso (50–65%)","En inicio (<50%)"];
+    let html = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">';
+    niveles.forEach((n,i) => {
+        const cnt = conteo[n]||0, pct = total>0?(cnt/total*100).toFixed(1):0;
+        html += `<div class="stat-box" style="border-left:3px solid ${colores[i]};">
+            <div style="font-size:22px;font-weight:800;color:${colores[i]};">${cnt}</div>
+            <div style="font-size:12px;font-weight:700;color:${colores[i]};">${iconos[i]} ${n}</div>
+            <div style="font-size:10px;color:#5b6a8c;margin-top:2px;">${desc[i]}</div>
+            <div style="font-size:11px;color:#94a3b8;margin-top:4px;">${pct}% del aula</div></div>`;
+    });
+    document.getElementById("resumenNivelesHTML").innerHTML = html + '</div>';
+}
+
+/* ═══════════════════════════════════════  RENDER ESTUDIANTES  ═══════════════════════════ */
+function editandoNombre() { const el=document.activeElement; return el && el.classList && el.classList.contains("student-input"); }
+let renderPendiente = false;
+function renderTodo() {
+    if(editandoNombre()) { renderPendiente = true; return; } // no interrumpir a quien escribe un nombre
+    renderPendiente = false;
+    renderEstudiantes(); renderEvaluacion(); actualizarResultados();
+}
+document.addEventListener("focusout", () => { setTimeout(() => { if(renderPendiente) renderTodo(); }, 0); });
+
+function renderEstudiantes() {
+    const tbody = document.getElementById("tbodyEstudiantes");
+    tbody.innerHTML = lista().map((e, idx) => `
+        <tr>
+            <td>${idx + 1}</td>
+            <td><input type="text" class="student-input" value="${escHtml(e.nombre || '')}" placeholder="Nombre completo" onchange="actualizarNombreEstudiante('${e.id}',this.value)"></td>
+            <td><button class="btn btn-secondary" style="padding:4px 12px;" onclick="eliminarEstudiante('${e.id}',this)" title="Eliminar">🗑️</button></td>
+        </tr>`).join('') || '<tr><td colspan="3" style="color:#5b6a8c;">Aún no hay estudiantes. Agrégalos o importa la lista desde Excel.</td></tr>';
+}
+
+/* ═══════════════════════════════════════  GUARDADO POR CELDA  ═══════════════════════════ */
+let db = null, firebaseOk = false, refSeccion = null, pendientes = 0;
+function claveFirebase(g = currentGrado, s = currentSeccion) { return `eval_${g}_${s}`.replace(/°/g, ""); }
+function localKey() { return "v4_" + claveFirebase(); }
+
+function escribir(ruta, valor) {
+    // ruta relativa a la sección, p. ej. "alumnos/<id>/L/3"
+    if(db && refSeccion) {
+        pendientes++; setStatus("syncing", "🔄 Guardando...");
+        return refSeccion.child(ruta).set(valor === "" ? null : valor)
+            .then(() => { if(--pendientes===0) setStatus(firebaseOk?"online":"offline", firebaseOk?"🟢 En línea — guardado":"🟠 Sin conexión — se enviará al reconectar"); })
+            .catch(err => { pendientes--; setStatus("offline","🔴 Error al guardar"); mostrarToast("❌ No se pudo guardar: " + err.message, "error"); });
+    }
+    // modo local
+    const partes = ruta.split("/"); let o = { alumnos };
+    for(let i=0;i<partes.length-1;i++){ o[partes[i]] = o[partes[i]] || {}; o = o[partes[i]]; }
+    if(valor === "" || valor === null) delete o[partes.at(-1)]; else o[partes.at(-1)] = valor;
+    try { localStorage.setItem(localKey(), JSON.stringify(alumnos)); } catch(_) {}
+    renderTodo();
+    return Promise.resolve();
+}
+function nuevoId() { return db && refSeccion ? refSeccion.child("alumnos").push().key : "l" + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function siguienteN() { return lista().reduce((m,a)=>Math.max(m,a.n||0),0) + 1; }
+
+window.actualizarNombreEstudiante = (id, valor) => { escribir(`alumnos/${id}/nombre`, valor.trim()); };
+window.eliminarEstudiante = (id, btn) => {
+    if(btn.dataset.ok !== "1") { btn.dataset.ok = "1"; btn.textContent = "¿Seguro?"; setTimeout(()=>{ btn.dataset.ok=""; btn.textContent="🗑️"; }, 3000); return; }
+    escribir(`alumnos/${id}`, null);
+};
+window.cambiarRespuestaLectura   = (id, i, v) => { escribir(`alumnos/${id}/L/${i}`, v); };
+window.cambiarRespuestaEscritura = (id, i, v) => { escribir(`alumnos/${id}/E/${i}`, v); };
+
+/* ═══════════════════════════════════════  RENDER EVALUACIÓN  ════════════════════════════ */
+function renderEvaluacion() {
+    const wrapper = document.getElementById("wrapperEvaluacion");
+    const est = lista();
+    if(currentTipo === "escritura") {
+        let html = '<table class="data-table"><thead><tr><th>ESTUDIANTE</th>';
+        for(let p=0;p<N_ESC;p++){ const t = critEsc(currentGrado,p); html += `<th title="${escHtml(t)}">${escHtml(t.substring(0,34))}…</th>`; }
+        html += '<th>LOGRO</th></tr></thead><tbody>';
+        est.forEach(a => {
+            html += `<tr><td style="font-weight:bold;">${escHtml(a.nombre || 'Sin nombre')}</td>`;
+            for(let p=0;p<N_ESC;p++){
+                const val = escDe(a,p);
+                html += `<td><select onchange="cambiarRespuestaEscritura('${a.id}',${p},this.value)">
+                    <option value="">— sin calificar —</option>
+                    <option value="ADECUADA"   ${val==='ADECUADA'?'selected':''}>A · ✅ ADECUADA</option>
+                    <option value="PARCIAL"    ${val==='PARCIAL'?'selected':''}>B · ⚠️ PARCIAL</option>
+                    <option value="INADECUADA" ${val==='INADECUADA'?'selected':''}>C · ❌ INADECUADA</option>
+                    <option value="NR"         ${val==='NR'?'selected':''}>📭 NO RESPONDIÓ</option>
+                </select></td>`;
+            }
+            const E = calcEscritura(a);
+            html += `<td style="font-weight:700;color:#f97316;">${E.completo ? (E.ad+E.pa)+'/'+N_ESC : 'faltan '+E.sin}</td></tr>`;
+        });
+        wrapper.innerHTML = html + '</tbody></table>';
+        return;
+    }
+    const k = claveGrado();
+    if(!k.length) { wrapper.innerHTML = '<p>No hay clave para este grado</p>'; return; }
+    let html = '<table class="data-table"><thead><tr><th>ESTUDIANTE</th>';
+    for(let i=0;i<N_LEC;i++) html += `<th title="${escHtml(getMatriz()?.[i]?.[4]||'')}">${escHtml(textoDe(i))}<br>P${i%6+1}<br><small style="color:#10b981;font-size:9px;">✓${k[i]}</small></th>`;
+    html += '<th>% LOGRO</th><th>NIVEL</th></tr></thead><tbody>';
+    est.forEach(a => {
+        html += `<tr><td style="font-weight:bold;">${escHtml(a.nombre || 'Sin nombre')}</td>`;
+        for(let i=0;i<N_LEC;i++){
+            const val = lecDe(a,i);
+            const bg = !val ? '' : val===k[i] ? 'style="background:rgba(16,185,129,0.12);"' : 'style="background:rgba(239,68,68,0.10);"';
+            html += `<td ${bg}><select onchange="cambiarRespuestaLectura('${a.id}',${i},this.value)">
+                <option value="">—</option>
+                <option value="A" ${val==='A'?'selected':''}>A</option>
+                <option value="B" ${val==='B'?'selected':''}>B</option>
+                <option value="C" ${val==='C'?'selected':''}>C</option>
+                <option value="D" ${val==='D'?'selected':''}>D</option>
+                <option value="NR" ${val==='NR'?'selected':''}>N/R</option>
+            </select></td>`;
+        }
+        const L = calcLectura(a);
+        const pct = L.cor / N_LEC * 100;
+        const nivel = L.completo ? getNivelLogro(pct) : "—";
+        html += `<td style="font-weight:700;color:#f97316;">${L.completo ? pct.toFixed(1)+'%' : 'faltan '+L.sin}</td>`;
+        html += `<td><span class="nivel-${nivel}">${nivel}</span></td></tr>`;
+    });
+    wrapper.innerHTML = html + '</tbody></table>';
+}
+
+/* ═══════════════════════════════════════  RESULTADOS  ═══════════════════════════════════ */
+let tRes = null;
+function actualizarResultados() {
+    clearTimeout(tRes);
+    tRes = setTimeout(() => {
+        if(currentTipo === "lectura") renderResultadosLectura(); else renderResultadosEscritura();
+        renderConsolidado(); renderAnalisis(); renderReporteEstudiante();
+        if(document.getElementById("tabInstitucional").classList.contains("active")) renderInstitucional();
+    }, 80);
+}
+const aviso = n => n ? `<p style="font-size:12px;color:#fbbf24;margin-bottom:12px;">⏳ ${n} estudiante${n>1?'s':''} con calificación incompleta no se cuenta${n>1?'n':''} hasta completarse.</p>` : '';
+
+function renderResultadosLectura() {
+    const k = claveGrado(); if(!k.length) return;
+    const est = lista(), completos = est.filter(a => calcLectura(a).completo);
+    let correctas=0, incorrectas=0, nrcount=0;
+    completos.forEach(a => { const L=calcLectura(a); correctas+=L.cor; incorrectas+=L.inc; nrcount+=L.nr; });
+    const totalResp = completos.length * N_LEC;
+    const pc = x => totalResp>0 ? (x/totalResp*100).toFixed(1) : 0;
+    document.getElementById("chartTitlePorcentaje").textContent = `📖 LECTURA - ${currentGrado} "${currentSeccion}" - PORCENTAJE`;
+    document.getElementById("chartTitleCantidad").textContent   = `📖 LECTURA - ${currentGrado} "${currentSeccion}" - CANTIDAD`;
+    destroyCharts();
+    const labels = ["✅ CORRECTA","❌ INCORRECTA","📭 NO RESPONDIÓ"], cols = ["#10b981","#ef4444","#6b7280"];
+    chartPorcentaje = new Chart(document.getElementById("chartPorcentaje"), { type:"bar",
+        data:{ labels, datasets:[{ label:"Porcentaje (%)", data:[pc(correctas),pc(incorrectas),pc(nrcount)], backgroundColor:cols }] },
+        options:{ responsive:true, maintainAspectRatio:false, scales:{ y:{ max:100, title:{ display:true, text:"%" } } } } });
+    chartCantidad = new Chart(document.getElementById("chartCantidad"), { type:"bar",
+        data:{ labels, datasets:[{ label:"Cantidad", data:[correctas,incorrectas,nrcount], backgroundColor:cols }] },
+        options:{ responsive:true, maintainAspectRatio:false } });
+
+    const refuerzoList = [], okList = [], nivelesConteo = { AD:0, A:0, B:0, C:0 };
+    completos.forEach(a => {
+        const L = calcLectura(a), pctCor = L.cor/N_LEC*100, nivelEst = getNivelLogro(pctCor);
+        nivelesConteo[nivelEst]++;
+        const fila = { nombre: a.nombre || 'Sin nombre', inc:L.inc, cor:L.cor, nr:L.nr, pctCor: pctCor.toFixed(0), nivelLogro: nivelEst };
+        if((L.inc + L.nr) / N_LEC * 100 > 50) refuerzoList.push({ ...fila, nivel: pctCor >= 40 ? '🟡 RIESGO' : '🔴 CRÍTICO' });
+        else okList.push(fila);
+    });
+    renderChartNiveles(nivelesConteo);
+    document.getElementById("contenidoRefuerzo").innerHTML = `
+        <div class="refuerzo-card">
+            <h3>🎯 ESTUDIANTES QUE NECESITAN REFUERZO ESCOLAR — LECTURA</h3>
+            <p style="font-size:12px;color:#94a3b8;margin:8px 0 16px;">Criterio: más del <strong style="color:#f97316;">50% de respuestas incorrectas o no respondidas</strong> (${N_LEC} preguntas).</p>
+            ${aviso(est.length - completos.length)}
+            <div class="refuerzo-stats">
+                <div class="stat-box"><div class="stat-number" style="color:#ef4444;">${refuerzoList.length}</div><div>Requieren refuerzo</div></div>
+                <div class="stat-box"><div class="stat-number" style="color:#10b981;">${okList.length}</div><div>En nivel esperado</div></div>
+                <div class="stat-box"><div class="stat-number">${completos.length ? (refuerzoList.length/completos.length*100).toFixed(1) : 0}%</div><div>% del aula en refuerzo</div></div>
+            </div>
+            ${tablaRefuerzoL(refuerzoList, okList)}
+        </div>`;
+    document.getElementById("contenidoDetalle").innerHTML = `
+        <div class="refuerzo-card">
+            <h3>📋 RESUMEN GENERAL - LECTURA</h3>
+            <p>📚 Grado: ${currentGrado} | Sección: ${escHtml(currentSeccion)}</p>
+            <p>✅ Respuestas correctas: ${correctas} (${pc(correctas)}%)</p>
+            <p>❌ Respuestas incorrectas: ${incorrectas} (${pc(incorrectas)}%)</p>
+            <p>📭 No respondidas: ${nrcount} (${pc(nrcount)}%)</p>
+            <p>👥 Estudiantes con lectura completa: ${completos.length} de ${est.length}</p>
+            ${tablaPorPregunta(completos)}
+        </div>`;
+}
+function tablaRefuerzoL(ref, ok) {
+    return (ref.length ? `<table class="data-table" style="margin-bottom:20px;"><thead><tr><th>#</th><th>ESTUDIANTE</th><th>✅ CORRECTAS</th><th>❌ INCORRECTAS</th><th>📭 N/R</th><th>% LOGRO</th><th>NIVEL LOGRO</th><th>REFUERZO</th></tr></thead>
+        <tbody>${ref.map((e,i)=>`<tr><td>${i+1}</td><td style="text-align:left;">${escHtml(e.nombre)}</td><td style="color:#10b981;">${e.cor}</td><td style="color:#ef4444;">${e.inc}</td><td style="color:#6b7280;">${e.nr}</td><td><strong style="color:#f97316;">${e.pctCor}%</strong></td><td><span class="nivel-${e.nivelLogro}">${e.nivelLogro}</span></td><td>${e.nivel}</td></tr>`).join('')}</tbody></table>`
+        : '<p style="color:#10b981;padding:12px 0;">✅ Ningún estudiante requiere refuerzo con el criterio actual.</p>')
+      + (ok.length ? `<details style="margin-top:12px;"><summary style="cursor:pointer;color:#10b981;font-weight:600;padding:8px 0;">✅ ESTUDIANTES EN NIVEL ESPERADO (${ok.length})</summary>
+        <table class="data-table" style="margin-top:8px;"><thead><tr><th>#</th><th>ESTUDIANTE</th><th>✅ CORRECTAS</th><th>❌ INCORRECTAS</th><th>% LOGRO</th><th>NIVEL LOGRO</th></tr></thead>
+        <tbody>${ok.map((e,i)=>`<tr><td>${i+1}</td><td style="text-align:left;">${escHtml(e.nombre)}</td><td style="color:#10b981;">${e.cor}</td><td style="color:#ef4444;">${e.inc}</td><td><strong style="color:#10b981;">${e.pctCor}%</strong></td><td><span class="nivel-${e.nivelLogro}">${e.nivelLogro}</span></td></tr>`).join('')}</tbody></table></details>` : '');
+}
+function tablaPorPregunta(completos) {
+    const k = claveGrado(); if(!k.length || !completos.length) return '';
+    const m = getMatriz(); let rows = '';
+    for(let i=0;i<N_LEC;i++){
+        const cor = completos.filter(a => lecDe(a,i)===k[i]).length, pct = cor/completos.length*100;
+        rows += `<tr><td style="text-align:left;">${escHtml(textoDe(i))}</td><td>P${i%6+1}</td><td style="text-align:left;">${escHtml(m?m[i][4]:'')}</td><td>${k[i]}</td><td>${cor}</td><td style="color:${pct<60?'#ef4444':'#10b981'};font-weight:700;">${pct.toFixed(0)}%</td></tr>`;
+    }
+    return `<h3 style="margin-top:18px;">Aciertos por pregunta</h3><table class="data-table" style="margin-top:8px;"><thead><tr><th>TEXTO</th><th>PREGUNTA</th><th>DESEMPEÑO</th><th>CLAVE</th><th>CORRECTAS</th><th>% ACIERTOS</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function renderResultadosEscritura() {
+    const est = lista(), completos = est.filter(a => calcEscritura(a).completo);
+    let A=0, P=0, I=0, N=0;
+    completos.forEach(a => { const E=calcEscritura(a); A+=E.ad; P+=E.pa; I+=E.ina; N+=E.nr; });
+    const totalPos = completos.length * N_ESC, pc = x => totalPos>0?(x/totalPos*100).toFixed(1):0;
+    document.getElementById("chartTitlePorcentaje").textContent = `✍️ ESCRITURA - ${currentGrado} "${currentSeccion}" - PORCENTAJE`;
+    document.getElementById("chartTitleCantidad").textContent   = `✍️ ESCRITURA - ${currentGrado} "${currentSeccion}" - CANTIDAD`;
+    destroyCharts();
+    const labels = ["✅ ADECUADA","⚠️ PARCIAL","❌ INADECUADA","📭 NO RESPONDIÓ"], cols = ["#10b981","#fbbf24","#ef4444","#6b7280"];
+    chartPorcentaje = new Chart(document.getElementById("chartPorcentaje"), { type:"bar",
+        data:{ labels, datasets:[{ label:"Porcentaje (%)", data:[pc(A),pc(P),pc(I),pc(N)], backgroundColor:cols }] },
+        options:{ responsive:true, maintainAspectRatio:false, scales:{ y:{ max:100, title:{ display:true, text:"%" } } } } });
+    chartCantidad = new Chart(document.getElementById("chartCantidad"), { type:"bar",
+        data:{ labels, datasets:[{ label:"Cantidad", data:[A,P,I,N], backgroundColor:cols }] },
+        options:{ responsive:true, maintainAspectRatio:false } });
+
+    const ref = [], ok = [], niveles = { AD:0, A:0, B:0, C:0 };
+    completos.forEach(a => {
+        const E = calcEscritura(a), pctLog = (E.ad+E.pa)/N_ESC*100, nivelEst = getNivelLogro(pctLog);
+        niveles[nivelEst]++;
+        const fila = { nombre:a.nombre||'Sin nombre', adecuada:E.ad, parcial:E.pa, inadecuada:E.ina, nr:E.nr, nivelLogro:nivelEst };
+        if((E.ina + E.nr) >= 2 || (E.ina + E.pa)/N_ESC*100 > 50) ref.push({ ...fila, nivel: (E.ina>=3 || E.ina+E.nr>=4) ? '🔴 CRÍTICO' : '🟡 RIESGO' });
+        else ok.push(fila);
+    });
+    renderChartNiveles(niveles);
+    document.getElementById("contenidoRefuerzo").innerHTML = `
+        <div class="refuerzo-card">
+            <h3>🎯 ESTUDIANTES QUE NECESITAN REFUERZO ESCOLAR — ESCRITURA</h3>
+            <p style="font-size:12px;color:#94a3b8;margin:8px 0 16px;">Criterio: <strong style="color:#f97316;">2 o más criterios Inadecuados/No respondidos</strong> o más del <strong style="color:#f97316;">50% Parcial+Inadecuado</strong>.</p>
+            ${aviso(est.length - completos.length)}
+            <div class="refuerzo-stats">
+                <div class="stat-box"><div class="stat-number" style="color:#ef4444;">${ref.length}</div><div>Requieren refuerzo</div></div>
+                <div class="stat-box"><div class="stat-number" style="color:#10b981;">${ok.length}</div><div>En nivel esperado</div></div>
+                <div class="stat-box"><div class="stat-number">${completos.length ? (ref.length/completos.length*100).toFixed(1) : 0}%</div><div>% del aula en refuerzo</div></div>
+            </div>
+            ${ref.length ? `<table class="data-table" style="margin-bottom:20px;"><thead><tr><th>#</th><th>ESTUDIANTE</th><th>✅ ADECUADA</th><th>⚠️ PARCIAL</th><th>❌ INADECUADA</th><th>📭 N/R</th><th>NIVEL LOGRO</th><th>REFUERZO</th></tr></thead>
+            <tbody>${ref.map((e,i)=>`<tr><td>${i+1}</td><td style="text-align:left;">${escHtml(e.nombre)}</td><td style="color:#10b981;">${e.adecuada}</td><td style="color:#fbbf24;">${e.parcial}</td><td style="color:#ef4444;">${e.inadecuada}</td><td style="color:#6b7280;">${e.nr}</td><td><span class="nivel-${e.nivelLogro}">${e.nivelLogro}</span></td><td>${e.nivel}</td></tr>`).join('')}</tbody></table>`
+            : '<p style="color:#10b981;padding:12px 0;">✅ Ningún estudiante requiere refuerzo con el criterio actual.</p>'}
+            ${ok.length ? `<details style="margin-top:12px;"><summary style="cursor:pointer;color:#10b981;font-weight:600;padding:8px 0;">✅ ESTUDIANTES EN NIVEL ESPERADO (${ok.length})</summary>
+            <table class="data-table" style="margin-top:8px;"><thead><tr><th>#</th><th>ESTUDIANTE</th><th>✅ ADECUADA</th><th>⚠️ PARCIAL</th><th>❌ INADECUADA</th><th>NIVEL LOGRO</th></tr></thead>
+            <tbody>${ok.map((e,i)=>`<tr><td>${i+1}</td><td style="text-align:left;">${escHtml(e.nombre)}</td><td style="color:#10b981;">${e.adecuada}</td><td style="color:#fbbf24;">${e.parcial}</td><td style="color:#ef4444;">${e.inadecuada}</td><td><span class="nivel-${e.nivelLogro}">${e.nivelLogro}</span></td></tr>`).join('')}</tbody></table></details>` : ''}
+        </div>`;
+    document.getElementById("contenidoDetalle").innerHTML = `
+        <div class="refuerzo-card">
+            <h3>📋 RESUMEN GENERAL - ESCRITURA</h3>
+            <p>📚 Grado: ${currentGrado} | Sección: ${escHtml(currentSeccion)}</p>
+            <p>✅ ADECUADA: ${A} (${pc(A)}%)</p><p>⚠️ PARCIAL: ${P} (${pc(P)}%)</p>
+            <p>❌ INADECUADA: ${I} (${pc(I)}%)</p><p>📭 NO RESPONDIÓ: ${N} (${pc(N)}%)</p>
+            <p>👥 Estudiantes con escritura completa: ${completos.length} de ${est.length}</p>
+        </div>`;
+}
+
+/* Consolidado DRELM: lectura + escritura sobre 25 → previo al grado si < 60% */
+function renderConsolidado() {
+    const est = lista(), filas = est.map(a => ({ a, c: calcConsolidado(a) }));
+    const comp = filas.filter(f => f.c.completo), previos = comp.filter(f => f.c.previo).length;
+    document.getElementById("contenidoConsolidado").innerHTML = `
+        <div class="refuerzo-card">
+            <h3>🏫 CONSOLIDADO — ${currentGrado} "${escHtml(currentSeccion)}"</h3>
+            <p style="font-size:12px;color:#94a3b8;margin:8px 0 16px;">Logro total: (lectura correctas + escritura adecuada o parcial) ÷ ${N_TOTAL}. Menos de ${UMBRAL_PREVIO}% = <strong style="color:#f97316;">previo al grado</strong>. Solo cuentan los estudiantes con lectura y escritura completas.</p>
+            <div class="refuerzo-stats">
+                <div class="stat-box"><div class="stat-number">${comp.length}</div><div>Evaluados (completos)</div></div>
+                <div class="stat-box"><div class="stat-number" style="color:#ef4444;">${previos}</div><div>Previo al grado</div></div>
+                <div class="stat-box"><div class="stat-number" style="color:#10b981;">${comp.length - previos}</div><div>En el grado</div></div>
+                <div class="stat-box"><div class="stat-number" style="color:#fbbf24;">${est.length - comp.length}</div><div>Pendientes</div></div>
+            </div>
+            <div class="table-wrapper"><table class="data-table"><thead><tr><th>ESTUDIANTE</th><th>LECTURA ✅</th><th>ESCRITURA ✅⚠️</th><th>% LOGRO</th><th>RESULTADO</th></tr></thead><tbody>
+            ${filas.map(({a,c}) => `<tr><td style="text-align:left;">${escHtml(a.nombre||'Sin nombre')}</td><td>${c.L.completo ? c.L.cor+'/'+N_LEC : '<span style="color:#fbbf24;">faltan '+c.L.sin+'</span>'}</td><td>${c.E.completo ? (c.E.ad+c.E.pa)+'/'+N_ESC : '<span style="color:#fbbf24;">faltan '+c.E.sin+'</span>'}</td><td><strong style="color:#f97316;">${c.completo ? c.pct.toFixed(0)+'%' : '—'}</strong></td><td>${!c.completo ? '⏳ Pendiente' : c.previo ? '<span class="nivel-C">PREVIO AL GRADO</span>' : '<span class="nivel-A">EN EL GRADO</span>'}</td></tr>`).join('')}
+            </tbody></table></div>
+        </div>`;
+}
+
+/* ANÁLISIS por competencia y capacidad (como la hoja ANALISIS del Excel DRELM) */
+let chartCap = null;
+function gruposCapacidad(g = currentGrado) {
+    const m = getMatriz(g); if(!m) return null;
+    const gr = [];
+    m.forEach((r,i) => { let x = gr.find(o => o.comp===r[2] && o.cap===r[3]); if(!x) gr.push(x = { comp:r[2], cap:r[3], items:[] }); x.items.push(i); });
+    return gr;
+}
+function statsGrupo(grupo, completos, g = currentGrado) {
+    let ok=0, pa=0, no=0, nr=0;
+    completos.forEach(a => grupo.items.forEach(i => { const r = resItem(a,i,g);
+        if(r==="CORRECTA"||r==="ADECUADA") ok++; else if(r==="PARCIAL") pa++; else if(r==="NO RESPONDIDO") nr++; else no++; }));
+    const t = ok+pa+no+nr || 1; return { ok, pa, no, nr, t, logro: (ok+pa)/t*100 };
+}
+function renderAnalisis() {
+    const cont = document.getElementById("contenidoAnalisis");
+    const gr = gruposCapacidad();
+    if(!gr) { cont.innerHTML = `<div class="refuerzo-card"><h3>🧩 ANÁLISIS POR COMPETENCIA Y CAPACIDAD</h3><p style="color:#fbbf24;margin-top:8px;">Falta la matriz de ${currentGrado}: indica la capacidad de cada pregunta en la pestaña <strong>⚙️ MATRIZ</strong>.</p></div>`; return; }
+    const completos = lista().filter(a => calcConsolidado(a).completo);
+    const filas = gr.map(x => ({ ...x, s: statsGrupo(x, completos) }));
+    cont.innerHTML = `<div class="refuerzo-card">
+        <h3>🧩 ANÁLISIS POR COMPETENCIA Y CAPACIDAD — ${currentGrado} "${escHtml(currentSeccion)}"</h3>
+        <p style="font-size:12px;color:#94a3b8;margin:8px 0 16px;">${completos.length} estudiante(s) con evaluación completa. Logro = correctas/adecuadas + parciales.</p>
+        <div class="chart-card" style="margin-bottom:16px;"><div class="chart-container" style="height:${60+filas.length*44}px;"><canvas id="chartCap"></canvas></div></div>
+        <div class="table-wrapper"><table class="data-table"><thead><tr><th>COMPETENCIA</th><th>CAPACIDAD</th><th>✅ CORRECTA / ADECUADA</th><th>⚠️ PARCIAL</th><th>❌ INCORRECTA / INADECUADA</th><th>📭 NO RESPONDIDO</th><th>% LOGRO</th></tr></thead><tbody>
+        ${filas.map(f => `<tr><td style="text-align:left;">${escHtml(f.comp)}</td><td style="text-align:left;">${escHtml(f.cap)}</td><td>${f.s.ok} (${(f.s.ok/f.s.t*100).toFixed(0)}%)</td><td>${f.items[0]<N_LEC?'—':f.s.pa+' ('+(f.s.pa/f.s.t*100).toFixed(0)+'%)'}</td><td>${f.s.no} (${(f.s.no/f.s.t*100).toFixed(0)}%)</td><td>${f.s.nr} (${(f.s.nr/f.s.t*100).toFixed(0)}%)</td><td><strong style="color:${f.s.logro<60?'#ef4444':'#10b981'};">${completos.length?f.s.logro.toFixed(0)+'%':'—'}</strong></td></tr>`).join('')}
+        </tbody></table></div>
+        ${cuadroDesempenos(completos)}
+        ${cuadroAlternativas()}
+        ${cuadroFiltro()}
+        </div>`;
+    filtrarEstudiantes();
+    if(chartCap) { chartCap.destroy(); chartCap = null; }
+    if(completos.length) chartCap = new Chart(document.getElementById("chartCap"), { type:"bar",
+        data:{ labels: filas.map(f => f.cap.length>48 ? f.cap.slice(0,46)+'…' : f.cap),
+               datasets:[{ label:"% logro", data: filas.map(f => +f.s.logro.toFixed(1)), backgroundColor: filas.map(f => f.s.logro<60?"#ef4444":"#10b981") }] },
+        options:{ indexAxis:"y", responsive:true, maintainAspectRatio:false, scales:{ x:{ min:0, max:100 } }, plugins:{ legend:{ display:false } } } });
+}
+
+/* Conteo por alternativa (como SUM X ITEM del Excel DRELM) */
+function conteoAlternativas(est) {
+    const k = claveGrado();
+    return Array.from({length:N_LEC}, (_,i) => {
+        const c = { A:0, B:0, C:0, D:0, NR:0 }; est.forEach(a => { const v = lecDe(a,i); if(v in c) c[v]++; });
+        const dis = ["A","B","C","D"].filter(l => l !== k[i]).sort((x,y) => c[y]-c[x])[0];
+        return { i, clave:k[i], c, tot: est.length, dis, alerta: c[dis] > c[k[i]] };
+    });
+}
+function cuadroAlternativas() {
+    const est = lista().filter(a => calcLectura(a).completo); if(!est.length) return '';
+    const filas = conteoAlternativas(est), p = (n,t) => t ? Math.round(n/t*100)+'%' : '0%';
+    return `<h3 style="margin:22px 0 6px;">🔤 Respuestas por alternativa (lectura)</h3>
+    <p style="font-size:12px;color:#94a3b8;margin-bottom:10px;">Cuántos estudiantes marcaron cada alternativa. <span style="color:#10b981;">Verde</span>: la correcta. <span style="color:#ef4444;">Rojo</span>: una alternativa incorrecta que eligieron más estudiantes que la correcta (confusión frecuente). ${est.length} estudiante(s) con lectura completa.</p>
+    <div class="table-wrapper"><table class="data-table"><thead><tr><th>PREGUNTA</th><th>TEXTO</th><th>CLAVE</th><th>A</th><th>B</th><th>C</th><th>D</th><th>N/R</th><th>OBSERVACIÓN</th></tr></thead><tbody>
+    ${filas.map(f => `<tr><td>P${f.i+1}</td><td style="text-align:left;">${escHtml(textoDe(f.i))}</td><td><strong>${f.clave}</strong></td>${["A","B","C","D","NR"].map(l => {
+        const st = l===f.clave ? 'background:rgba(16,185,129,0.18);color:#10b981;font-weight:700;' : (f.alerta && l===f.dis ? 'background:rgba(239,68,68,0.15);color:#ef4444;font-weight:700;' : '');
+        return `<td style="${st}">${f.c[l]} (${p(f.c[l],f.tot)})</td>`; }).join('')}<td>${f.alerta ? `⚠️ La mayoría eligió ${f.dis}` : ''}</td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+
+/* Cuadro 2: por capacidad y desempeño */
+function cuadroDesempenos(completos) {
+    const m = getMatriz(); if(!m) return '';
+    const gr = [];
+    m.forEach((r,i) => { let x = gr.find(o => o.cap===r[3] && o.des===r[4]); if(!x) gr.push(x = { comp:r[2], cap:r[3], des:r[4], items:[] }); x.items.push(i); });
+    return `<h3 style="margin:22px 0 6px;">📊 Resultados por capacidad y desempeño</h3>
+    <p style="font-size:12px;color:#94a3b8;margin-bottom:10px;">Agrupa las preguntas que evalúan el mismo desempeño. Rojo: menos de 60% de logro.</p>
+    <div class="table-wrapper"><table class="data-table"><thead><tr><th>CAPACIDAD</th><th>DESEMPEÑO</th><th>PREGUNTAS</th><th>✅ CORRECTA / ADECUADA</th><th>⚠️ PARCIAL</th><th>❌ INCORRECTA / INADECUADA</th><th>📭 NO RESPONDIDO</th><th>% LOGRO</th></tr></thead><tbody>
+    ${gr.map(x => { const st = statsGrupo(x, completos), p = v => (v/st.t*100).toFixed(0)+'%';
+        return `<tr><td style="text-align:left;">${escHtml(x.cap)}</td><td style="text-align:left;">${escHtml(x.des)}</td><td>${x.items.map(i => i<N_LEC ? 'P'+(i+1) : 'E'+(i-N_LEC+1)).join(', ')}</td><td>${p(st.ok)}</td><td>${x.items[0]<N_LEC?'—':p(st.pa)}</td><td>${p(st.no)}</td><td>${p(st.nr)}</td><td><strong style="color:${st.logro<60?'#ef4444':'#10b981'};">${completos.length?st.logro.toFixed(0)+'%':'—'}</strong></td></tr>`; }).join('')}
+    </tbody></table></div>`;
+}
+/* Cuadro 3: qué estudiantes dieron cierto tipo de respuesta en una pregunta */
+function cuadroFiltro() {
+    const m = getMatriz(), prev = document.getElementById("fPreg")?.value || "0", prevR = document.getElementById("fResp")?.value || "INCORRECTA";
+    const opts = Array.from({length:N_TOTAL}, (_,i) => `<option value="${i}" ${String(i)===prev?'selected':''}>${i<N_LEC ? 'Lectura P'+(i+1) : 'Escritura '+(i-N_LEC+1)} — ${escHtml((m?m[i][4]:(i<N_LEC?textoDe(i):critEsc(currentGrado,i-N_LEC))).slice(0,60))}</option>`).join('');
+    const tipos = ["CORRECTA","INCORRECTA","ADECUADA","PARCIAL","INADECUADA","NO RESPONDIDO"];
+    return `<h3 style="margin:22px 0 6px;">🔎 Buscar estudiantes por pregunta y respuesta</h3>
+    <div class="grid-4" style="margin-bottom:10px;">
+        <div class="input-group" style="grid-column:span 2;"><label>PREGUNTA</label><select id="fPreg" onchange="filtrarEstudiantes()">${opts}</select></div>
+        <div class="input-group"><label>TIPO DE RESPUESTA</label><select id="fResp" onchange="filtrarEstudiantes()">${tipos.map(t=>`<option ${t===prevR?'selected':''}>${t}</option>`).join('')}</select></div>
+    </div><div id="fRes"></div>`;
+}
+function filtrarEstudiantes() {
+    const box = document.getElementById("fRes"); if(!box) return;
+    const i = +document.getElementById("fPreg").value, t = document.getElementById("fResp").value;
+    const est = lista().filter(a => resItem(a,i) === t);
+    box.innerHTML = est.length ? `<p style="margin-bottom:8px;">${est.length} estudiante(s):</p><table class="data-table"><tbody>${est.map((a,j)=>`<tr><td>${j+1}</td><td style="text-align:left;">${escHtml(a.nombre||'Sin nombre')}</td></tr>`).join('')}</tbody></table>` : '<p style="color:#94a3b8;">Ningún estudiante con esa respuesta.</p>';
+}
+window.filtrarEstudiantes = filtrarEstudiantes;
+
+/* REPORTE por estudiante (como la hoja REPORTE del Excel DRELM) */
+function renderReporteEstudiante() {
+    const cont = document.getElementById("contenidoReporte"), est = lista();
+    const prev = document.getElementById("selReporte")?.value;
+    if(!est.length) { cont.innerHTML = '<div class="refuerzo-card"><p>No hay estudiantes en esta sección.</p></div>'; return; }
+    const sel = est.find(a => a.id === prev) || est[0], m = getMatriz(), k = claveGrado(), c = calcConsolidado(sel);
+    const filas = Array.from({length:N_TOTAL}, (_,i) => {
+        const r = m ? m[i] : [ i<N_LEC ? 'P'+(i+1) : 'E'+(i-N_LEC+1), i<N_LEC ? textoDe(i) : 'Escritura', i<N_LEC ? 'Lee diversos tipos de textos escritos en su lengua materna' : 'Escribe diversos tipos de textos en su lengua materna', '', i<N_LEC ? '' : critEsc(currentGrado,i-N_LEC), i<N_LEC ? k[i] : 'ADECUADA' ];
+        const v = i<N_LEC ? lecDe(sel,i) : escDe(sel,i-N_LEC), res = resItem(sel,i);
+        const col = /^(CORRECTA|ADECUADA|PARCIAL)$/.test(res) ? '#10b981' : res ? '#ef4444' : '#fbbf24';
+        return `<tr><td>${escHtml(r[0])}</td><td style="text-align:left;">${escHtml(r[1])}</td><td style="text-align:left;">${escHtml(r[3])}</td><td style="text-align:left;">${escHtml(r[4])}</td><td>${escHtml(r[5])}</td><td>${escHtml(v==='NR'?'SIN RESPUESTA':v)}</td><td><strong style="color:${col};">${escHtml(res||'SIN CALIFICAR')}</strong></td></tr>`;
+    }).join('');
+    cont.innerHTML = `<div class="refuerzo-card">
+        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:14px;">
+            <div class="input-group" style="min-width:260px;"><label>ESTUDIANTE</label><select id="selReporte" onchange="renderReporteEstudiante()">${est.map(a=>`<option value="${a.id}" ${a.id===sel.id?'selected':''}>${escHtml(a.nombre||'Sin nombre')}</option>`).join('')}</select></div>
+            <button class="btn btn-secondary" onclick="window.print()">🖨️ IMPRIMIR</button>
+        </div>
+        <h3>📑 REPORTE DE ${escHtml((sel.nombre||'Sin nombre').toUpperCase())} — ${currentGrado} "${escHtml(currentSeccion)}"</h3>
+        <div class="refuerzo-stats" style="margin-top:12px;">
+            <div class="stat-box"><div class="stat-number">${c.L.cor}/${N_LEC}</div><div>Lectura correctas</div></div>
+            <div class="stat-box"><div class="stat-number">${c.E.ad+c.E.pa}/${N_ESC}</div><div>Escritura adecuada o parcial</div></div>
+            <div class="stat-box"><div class="stat-number">${c.completo?c.pct.toFixed(0)+'%':'—'}</div><div>Logro total</div></div>
+            <div class="stat-box"><div class="stat-number" style="font-size:18px;color:${!c.completo?'#fbbf24':c.previo?'#ef4444':'#10b981'};">${!c.completo?'PENDIENTE':c.previo?'PREVIO AL GRADO':'EN EL GRADO'}</div><div>Resultado</div></div>
+        </div>
+        ${m?'':'<p style="color:#fbbf24;font-size:12px;margin-bottom:10px;">Este grado aún no tiene matriz: completa la capacidad y el desempeño en la pestaña ⚙️ MATRIZ.</p>'}
+        <div class="charts-row" style="margin-bottom:16px;">
+            <div class="chart-card"><div class="chart-title">LECTURA — SUS RESPUESTAS</div><div class="chart-container" style="height:240px;"><canvas id="chEstL"></canvas></div></div>
+            <div class="chart-card"><div class="chart-title">% DE LOGRO POR CAPACIDAD</div><div class="chart-container" style="height:240px;"><canvas id="chEstC"></canvas></div></div>
+        </div>
+        <div class="table-wrapper"><table class="data-table"><thead><tr><th>PREGUNTA</th><th>SITUACIÓN</th><th>CAPACIDAD</th><th>DESEMPEÑO</th><th>VALOR DEL ÍTEM</th><th>VALOR RESPUESTA</th><th>RESPUESTA</th></tr></thead><tbody>${filas}</tbody></table></div>
+    </div>`;
+    graficosEstudiante(sel, c);
+}
+let chEst = [];
+function graficosEstudiante(sel, c) {
+    chEst.forEach(x => x && x.destroy && x.destroy()); chEst = [];
+    if(typeof Chart === "undefined") return;
+    const cL = document.getElementById("chEstL"), cC = document.getElementById("chEstC"); if(!cL || !cC) return;
+    chEst.push(new Chart(cL, { type:"doughnut",
+        data:{ labels:["Correctas","Incorrectas","No respondidas"].concat(c.L.sin ? ["Sin calificar"] : []),
+               datasets:[{ data:[c.L.cor, c.L.inc, c.L.nr].concat(c.L.sin ? [c.L.sin] : []), backgroundColor:["#10b981","#ef4444","#6b7280","#fbbf24"], borderColor:"#1a1d27", borderWidth:2 }] },
+        options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:"bottom", labels:{ color:"#94a3b8" } } } } }));
+    const gr = gruposCapacidad() || [];
+    const datos = gr.map(x => { const st = statsGrupo(x, [sel]); return +st.logro.toFixed(0); });
+    chEst.push(new Chart(cC, { type:"bar",
+        data:{ labels: gr.map(x => (x.items[0]<N_LEC ? "L: " : "E: ") + (x.cap.length>34 ? x.cap.slice(0,32)+"…" : x.cap)),
+               datasets:[{ label:"% logro", data: datos, backgroundColor: datos.map(v => v<60 ? "#ef4444" : "#10b981") }] },
+        options:{ indexAxis:"y", responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false }, valores:{ ink:"#e2e8f0" } },
+                  scales:{ x:{ min:0, max:110, ticks:{ color:"#94a3b8" } }, y:{ ticks:{ color:"#94a3b8", font:{ size:10 } } } } } }));
+}
+window.renderReporteEstudiante = renderReporteEstudiante;
+
+/* RESUMEN INSTITUCIONAL: todas las secciones (como REPORTE_ETAPA 3, sin código modular) */
+let datosInstitucion = null;
+function gradoDeClave(key) { const m = key.match(/^eval_(\d)_(.+)$/); return m ? { g: m[1]+"°", s: m[2] } : null; }
+function renderInstitucional() {
+    const cont = document.getElementById("contenidoInstitucional");
+    const pintar = todo => {
+        datosInstitucion = todo;
+        const filas = Object.entries(todo).map(([key, sec]) => { const gs = gradoDeClave(key); if(!gs) return null;
+            const est = Object.values((sec && sec.alumnos) || {}); const cs = est.map(a => calcConsolidado(a, gs.g));
+            const comp = cs.filter(c => c.completo), prev = comp.filter(c => c.previo).length;
+            return { ...gs, reg: est.length, eval: comp.length, prev, pend: est.length - comp.length };
+        }).filter(f => f && f.reg).sort((a,b) => a.g.localeCompare(b.g) || a.s.localeCompare(b.s));
+        const T = filas.reduce((t,f) => ({ reg:t.reg+f.reg, eval:t.eval+f.eval, prev:t.prev+f.prev, pend:t.pend+f.pend }), { reg:0, eval:0, prev:0, pend:0 });
+        cont.innerHTML = `<div class="refuerzo-card">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center;"><h3>🏛️ INFORMACIÓN PARA REPORTAR — ${IE_NOMBRE}</h3><button class="btn btn-secondary" onclick="renderInstitucional()">🔄 ACTUALIZAR</button></div>
+            <p style="font-size:12px;color:#94a3b8;margin:8px 0 16px;">Evaluación diagnóstica de salida — Comunicación 2026. Previo al grado: logro menor de ${UMBRAL_PREVIO}% (lectura + escritura).</p>
+            <div class="refuerzo-stats">
+                <div class="stat-box"><div class="stat-number">${T.eval}</div><div>Evaluados en la IE</div></div>
+                <div class="stat-box"><div class="stat-number" style="color:#ef4444;">${T.prev}</div><div>Previo al grado</div></div>
+                <div class="stat-box"><div class="stat-number" style="color:#10b981;">${T.eval-T.prev}</div><div>En el grado</div></div>
+                <div class="stat-box"><div class="stat-number" style="color:#fbbf24;">${T.pend}</div><div>Pendientes de completar</div></div>
+            </div>
+            <div class="table-wrapper"><table class="data-table"><thead><tr><th>GRADO</th><th>SECCIÓN</th><th>N° DE ESTUDIANTES EVALUADOS EN COMUNICACIÓN</th><th>N° DE ESTUDIANTES PREVIO AL GRADO</th><th>% PREVIO</th><th>PENDIENTES</th></tr></thead><tbody>
+            ${filas.map(f => `<tr><td>${f.g}</td><td>${escHtml(f.s)}</td><td>${f.eval}</td><td>${f.prev}</td><td>${f.eval?(f.prev/f.eval*100).toFixed(0)+'%':'—'}</td><td>${f.pend}</td></tr>`).join('') || '<tr><td colspan="6">Aún no hay secciones registradas.</td></tr>'}
+            </tbody></table></div></div>`;
+    };
+    if(db) { cont.innerHTML = '<div class="refuerzo-card"><p>🔄 Cargando todas las secciones…</p></div>'; db.ref("evaluaciones").once("value").then(s => pintar(s.val() || {})).catch(e => { cont.innerHTML = `<div class="refuerzo-card"><p style="color:#ef4444;">No se pudo leer: ${escHtml(e.message)}</p></div>`; }); }
+    else { const todo = {}; for(let i=0;i<localStorage.length;i++){ const k = localStorage.key(i); if(k.startsWith("v4_eval_")) try { todo[k.slice(3)] = { alumnos: JSON.parse(localStorage.getItem(k)) }; } catch(_){} } pintar(todo); }
+}
+window.renderInstitucional = renderInstitucional;
+
+/* CARGAR MATRIZ desde el Excel oficial DRELM (hoja "MATRIZ") */
+function cargarMatrizExcel(file) {
+    const reader = new FileReader();
+    reader.onload = e => {
+        try {
+            const wb = XLSX.read(new Uint8Array(e.target.result), { type:"array" });
+            const nombre = wb.SheetNames.find(n => n.trim().toUpperCase() === "MATRIZ");
+            if(!nombre) { mostrarToast("⚠️ El archivo debe tener una hoja llamada MATRIZ", "error"); return; }
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets[nombre], { header:1, defval:"" });
+            const titulo = String(rows[0]?.[0] || "");
+            const inicio = rows.findIndex(r => String(r[0]).trim().toUpperCase().startsWith("PREGUNTA")) + 1;
+            const mat = rows.slice(inicio, inicio + N_TOTAL).map(r => r.slice(0,6).map(c => String(c).trim()));
+            const okLec = mat.length === N_TOTAL && mat.slice(0,N_LEC).every(r => ["A","B","C","D"].includes(r[5].toUpperCase()));
+            if(!okLec) { mostrarToast("⚠️ La MATRIZ no tiene 18 preguntas de lectura con clave A–D y 7 de escritura", "error"); return; }
+            mat.forEach(r => r[5] = r[5].toUpperCase());
+            const ord = { PRIMER:"1°", PRIMERO:"1°", SEGUNDO:"2°", TERCER:"3°", TERCERO:"3°", CUARTO:"4°", QUINTO:"5°" };
+            const w = (titulo.toUpperCase().match(/PRIMERO|PRIMER|SEGUNDO|TERCERO|TERCER|CUARTO|QUINTO/) || [])[0];
+            const g = w ? ord[w] : currentGrado;
+            matrices[g] = mat;
+            if(db) db.ref("matrices/" + gKey(g)).set({ titulo, filas: mat }).catch(err => mostrarToast("❌ No se guardó la matriz: " + err.message, "error"));
+            else try { localStorage.setItem("v4_matriz_" + gKey(g), JSON.stringify(mat)); } catch(_) {}
+            mostrarToast(`📑 Matriz de ${g} cargada${w?'':' (grado tomado de la selección)'}: clave, capacidades y desempeños actualizados`, "success"); matrizDirty = false; if(document.getElementById("tabMatriz").classList.contains("active")) renderMatrizEditor(true);
+            renderTodo();
+        } catch(err) { mostrarToast("❌ No se pudo leer el Excel: " + err.message, "error"); }
+    };
+    reader.readAsArrayBuffer(file);
+}
+/* EDITOR DE MATRIZ (pestaña ⚙️ MATRIZ): capacidad, desempeño y clave de cada pregunta, por grado */
+const COMP_LEC = "Lee diversos tipos de textos escritos en su lengua materna";
+const COMP_ESC = "Escribe diversos tipos de textos en su lengua materna";
+const CAP_LEC = ["Obtiene información del texto escrito", "Infiere e interpreta información del texto", "Reflexiona y evalúa la forma, el contenido y contexto del texto"];
+const CAP_ESC = ["Adecúa el texto a la situación comunicativa", "Organiza y desarrolla las ideas de forma coherente y cohesionada", "Utiliza convenciones del lenguaje escrito de forma pertinente"];
+const CAP_ESC_DE = [0,0,0,1,1,2,2];            // a qué capacidad pertenece cada criterio de escritura
+let matrizDirty = false, editorGrado = null;
+function matrizBorrador(g) {
+    const m = getMatriz(g); if(m) return m.map(r => r.slice());
+    const k = claveGrado(g), n = gKey(g);
+    return [
+        ...Array.from({length:N_LEC}, (_,i) => [`C${n}-P ${i+1}`, textoDe(i,g), COMP_LEC, "", "", k[i]||""]),
+        ...Array.from({length:N_ESC}, (_,i) => [`C${n}-CA${CAP_ESC_DE[i]+1}-${[1,2,3,1,2,1,2][i]}`, "Escritura", COMP_ESC, CAP_ESC[CAP_ESC_DE[i]], escrituraPreguntas[i].replace(/^CA\d-\d\s*/,''), "ADECUADA"])
+    ];
+}
+function renderMatrizEditor(force) {
+    const cont = document.getElementById("contenidoMatriz");
+    if(!force && matrizDirty && editorGrado === currentGrado) return;   // no borrar lo que se está editando
+    editorGrado = currentGrado; matrizDirty = false;
+    const b = matrizBorrador(currentGrado), tiene = !!getMatriz();
+    const opt = (lista, v) => `<option value="">— elegir —</option>` + lista.map(c => `<option ${c===v?'selected':''}>${escHtml(c)}</option>`).join('') + (v && !lista.includes(v) ? `<option selected>${escHtml(v)}</option>` : '');
+    cont.innerHTML = `<div class="refuerzo-card">
+        <h3>⚙️ MATRIZ DE ${currentGrado} — COMUNICACIÓN</h3>
+        <p style="font-size:12px;color:#94a3b8;margin:8px 0 14px;">Indica qué <strong>capacidad</strong> y qué <strong>desempeño</strong> evalúa cada pregunta, y su clave. Con esto funciona la pestaña 🧩 Por capacidad y el reporte por estudiante. Se guarda en la nube para todos los docentes. ${tiene ? '<span style="color:#10b981;">Este grado ya tiene matriz guardada.</span>' : '<span style="color:#fbbf24;">Este grado aún no tiene matriz.</span>'}</p>
+        <div class="btn-group" style="margin:0 0 14px;">
+            <button class="btn btn-primary" onclick="guardarMatriz()">💾 GUARDAR MATRIZ</button>
+            <button class="btn btn-secondary" onclick="descargarPlantillaMatriz()">📄 DESCARGAR EN EXCEL</button>
+            <button class="btn btn-info" onclick="document.getElementById('inputMatriz').click()">📥 CARGAR DESDE EXCEL</button>
+        </div>
+        <div class="table-wrapper"><table class="data-table" id="tablaMatriz"><thead><tr><th>PREGUNTA</th><th>TEXTO / SITUACIÓN</th><th>CAPACIDAD</th><th>DESEMPEÑO</th><th>CLAVE</th></tr></thead><tbody>
+        ${b.map((r,i) => `<tr data-i="${i}">
+            <td>${i<N_LEC ? 'Lectura P'+(i+1) : 'Escritura '+(i-N_LEC+1)}</td>
+            <td><input class="student-input mz" data-c="1" value="${escHtml(r[1])}" style="width:180px!important"></td>
+            <td><select class="mz" data-c="3" style="width:260px">${opt(i<N_LEC?CAP_LEC:CAP_ESC, r[3])}</select></td>
+            <td><input class="student-input mz" data-c="4" value="${escHtml(r[4])}" placeholder="Ej.: Deduce la idea principal" style="width:300px!important"></td>
+            <td>${i<N_LEC ? `<select class="mz" data-c="5" style="width:70px">${["","A","B","C","D"].map(x=>`<option ${x===r[5]?'selected':''}>${x}</option>`).join('')}</select>` : 'Adecuada / Parcial'}</td>
+        </tr>`).join('')}
+        </tbody></table></div></div>`;
+    cont.querySelectorAll(".mz").forEach(el => el.addEventListener("input", () => matrizDirty = true));
+}
+function leerEditor() {
+    const b = matrizBorrador(editorGrado);
+    document.querySelectorAll("#tablaMatriz tbody tr").forEach(tr => { const i = +tr.dataset.i;
+        tr.querySelectorAll(".mz").forEach(el => b[i][+el.dataset.c] = el.value.trim()); });
+    return b;
+}
+window.guardarMatriz = () => {
+    const b = leerEditor(), g = editorGrado;
+    const faltan = b.slice(0,N_LEC).map((r,i) => (!r[3] || !["A","B","C","D"].includes(r[5])) ? i+1 : 0).filter(Boolean);
+    if(faltan.length) { mostrarToast(`⚠️ Falta capacidad o clave en las preguntas: ${faltan.join(", ")}`, "error"); return; }
+    if(b.slice(N_LEC).some(r => !r[3])) { mostrarToast("⚠️ Falta la capacidad en algún criterio de escritura", "error"); return; }
+    matrices[g] = b; matrizDirty = false;
+    const titulo = `Matriz ${g} Secundaria - COMUNICACIÓN - Salida`;
+    if(db) db.ref("matrices/" + gKey(g)).set({ titulo, filas: b }).then(() => mostrarToast(`✅ Matriz de ${g} guardada para todos`, "success")).catch(e => mostrarToast("❌ No se guardó: " + e.message, "error"));
+    else { try { localStorage.setItem("v4_matriz_" + gKey(g), JSON.stringify(b)); } catch(_) {} mostrarToast(`✅ Matriz de ${g} guardada en este equipo`, "success"); }
+    renderTodo();
+};
+window.descargarPlantillaMatriz = () => {
+    const b = editorGrado ? leerEditor() : matrizBorrador(currentGrado);
+    const nombres = { "1°":"Primero","2°":"Segundo","3°":"Tercero","4°":"Cuarto","5°":"Quinto" };
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet([[`Matriz ${nombres[currentGrado]||currentGrado} Secundaria - COMUNICACIÓN - Salida`], ["Pregunta","Situación","Competencia","Capacidad","Desempeño","Alternativa"], ...b]);
+    XLSX.utils.book_append_sheet(wb, ws, "MATRIZ");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["Capacidades de lectura"], ...CAP_LEC.map(c=>[c]), [], ["Capacidades de escritura"], ...CAP_ESC.map(c=>[c]),
+        [], ["Instrucciones: completa Capacidad y Desempeño de cada fila, revisa la Alternativa (clave) y súbelo con 📥 CARGAR DESDE EXCEL."]]), "Capacidades");
+    XLSX.writeFile(wb, `Matriz_${gKey(currentGrado)}_grado_Comunicacion.xlsx`);
+};
+
+function escucharMatrices() {
+    if(db) db.ref("matrices").on("value", s => { const v = s.val() || {}; matrices = { ...MATRIZ_BASE }; Object.entries(v).forEach(([k,o]) => { if(o && Array.isArray(o.filas) && o.filas.length===N_TOTAL) matrices[k+"°"] = o.filas.map(r => Array.from({length:6},(_,j)=>String(r?.[j]??""))); }); renderTodo(); if(document.getElementById("tabMatriz").classList.contains("active")) renderMatrizEditor(false); });
+    else for(let i=1;i<=5;i++) try { const m = JSON.parse(localStorage.getItem("v4_matriz_"+i)||"null"); if(m) matrices[i+"°"] = m; } catch(_) {}
+}
+
+/* ═══════════════════════════════════════  FIREBASE  ═════════════════════════════════════ */
+const firebaseConfig = {
+    apiKey:            "AIzaSyDY87qddFcgGYinciOrhF43RuOMOlw2PAY",
+    authDomain:        "pruebadesalida-e239f.firebaseapp.com",
+    // Dirección de la Realtime Database: cópiala de Firebase › Realtime Database (arriba de los datos).
+    // Si elegiste una ubicación fuera de Estados Unidos, termina en ".firebasedatabase.app"
+    databaseURL:       "https://pruebadesalida-e239f-default-rtdb.firebaseio.com",
+    projectId:         "pruebadesalida-e239f",
+    storageBucket:     "pruebadesalida-e239f.firebasestorage.app",
+    messagingSenderId: "225974515712",
+    appId:             "1:225974515712:web:141d5c8f73eaffdf7300e5"
+};
+
+function setStatus(modo, texto) {
+    const dot = document.getElementById("syncDot"), span = document.getElementById("statusText");
+    span.textContent = texto;
+    const c = { online:"#10b981", offline:"#ef4444", local:"#f97316", syncing:"#818cf8" }[modo] || "#f97316";
+    dot.style.background = c; dot.style.boxShadow = `0 0 8px ${c}`;
+}
+function iniciarFirebase() {
+    try {
+        if(typeof firebase === "undefined" || !firebaseConfig.databaseURL || firebaseConfig.databaseURL.includes("xxx")) { setStatus("local", "⚠️ Sin Firebase — modo local"); return; }
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.database();
+        db.ref(".info/connected").on("value", snap => {
+            firebaseOk = snap.val() === true;
+            setStatus(firebaseOk ? "online" : "offline", firebaseOk ? "🟢 Firebase — En línea" : "🟠 Sin conexión — los cambios se enviarán al reconectar");
+        });
+    } catch(e) { db = null; setStatus("local", "⚠️ Error Firebase — modo local"); console.warn("Firebase error:", e); }
+}
+
+/* Convierte el formato anterior (lista + respuestas por posición) al nuevo, una sola vez */
+function migrarFormatoAntiguo(data) {
+    const nuevo = {}; const est = Array.isArray(data.estudiantes) ? data.estudiantes : Object.values(data.estudiantes || {});
+    est.forEach((e, i) => {
+        if(!e) return;
+        const id = "m" + String(i+1).padStart(3,"0"), L = {}, rl = (data.respuestasLectura||{})[i] || {};
+        Object.entries(rl).forEach(([p,v]) => { if(v) L[p] = v; });
+        nuevo[id] = { n: i+1, nombre: e.nombre || "", L };   // la escritura anterior tenía otros criterios: no se copia
+    });
+    return nuevo;
+}
+
+function cargarDatos() {
+    if(refSeccion) { refSeccion.child("alumnos").off(); refSeccion = null; }
+    seccionCargada = claveFirebase();
+    alumnos = {};
+    if(db) {
+        setStatus("syncing", "🔄 Cargando...");
+        refSeccion = db.ref("evaluaciones/" + seccionCargada);
+        refSeccion.once("value").then(snap => {
+            const d = snap.val();
+            if(d && !d.alumnos && d.estudiantes) {
+                refSeccion.child("alumnos").set(migrarFormatoAntiguo(d)).then(() => mostrarToast("🔁 Datos anteriores convertidos al nuevo formato", "info"));
+            }
+        }).catch(()=>{});
+        refSeccion.child("alumnos").on("value", snap => {
+            alumnos = snap.val() || {};
+            renderTodo();
+            if(firebaseOk) setStatus("online", `🟢 En vivo — ${Object.keys(alumnos).length} estudiantes`);
+        }, err => {
+            mostrarToast("❌ Error al leer Firebase: " + err.message, "error");
+            cargarLocal();
+        });
+    } else cargarLocal();
+}
+function cargarLocal() {
+    try { alumnos = JSON.parse(localStorage.getItem(localKey()) || "{}") || {}; } catch(_) { alumnos = {}; }
+    renderTodo();
+}
+
+/* ═══════════════════════════════════════  GENERAR TABLA  ════════════════════════════════ */
+function generarTabla() {
+    currentGrado   = document.getElementById("grado").value;
+    currentSeccion = document.getElementById("seccion").value;
+    currentTipo    = document.getElementById("tipoEvaluacion").value;
+    ["cardEstudiantes","cardEvaluacion","cardResultados"].forEach(id => document.getElementById(id).style.display = "block");
+    document.getElementById("tituloEvaluacion").textContent = currentTipo === "lectura"
+        ? "📖 EVALUACIÓN DE LECTURA (A, B, C, D, N/R) — se guarda automáticamente"
+        : "✍️ EVALUACIÓN DE ESCRITURA — Rúbrica: A = Adecuada · B = Parcialmente adecuada · C = Inadecuada · No respondió — se guarda automáticamente";
+    if(seccionCargada !== claveFirebase()) cargarDatos();   // siempre carga la primera vez
+    if(document.getElementById("tabMatriz").classList.contains("active") && editorGrado !== currentGrado) renderMatrizEditor(true);
+    else renderTodo();
+}
+
+/* ═══════════════════════════════════════  EXPORTAR EXCEL  ═══════════════════════════════ */
+function exportarExcel() {
+    const est = lista();
+    if(!est.length) { mostrarToast("⚠️ No hay estudiantes para exportar", "error"); return; }
+    const k = claveGrado(), m = getMatriz();
+    const wb = XLSX.utils.book_new();
+    const etiqueta = v => v === "NR" ? "SIN RESPUESTA" : (v || "");
+    const add = (aoa, nombre) => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), nombre);
+
+    // 1) Datos: área, estudiante, grado, sección, P1..P25
+    add([["Área","Estudiante","Grado","Sección", ...Array.from({length:N_TOTAL},(_,i)=>"P "+(i+1))],
+        ...est.map(a => ["COMUNICACIÓN", a.nombre||"", currentGrado.replace("°","º"), currentSeccion,
+            ...Array.from({length:N_LEC},(_,i)=>etiqueta(lecDe(a,i))), ...Array.from({length:N_ESC},(_,i)=>etiqueta(escDe(a,i)))])], "Datos");
+
+    // 2) MATRIZ
+    if(m) add([["Pregunta","Situación","Competencia","Capacidad","Desempeño","Alternativa"], ...m], "MATRIZ");
+
+    // 3) REPORTE (un bloque de 25 filas por estudiante)
+    const rep = [["Estudiante","Pregunta","Situación","Competencia","Capacidad","Desempeño","Valor del ítem","Valor respuesta","Respuesta"]];
+    est.forEach(a => { for(let i=0;i<N_TOTAL;i++){ const v = i<N_LEC ? lecDe(a,i) : escDe(a,i-N_LEC);
+        rep.push([a.nombre||"", m?m[i][0]:(i<N_LEC?'P '+(i+1):'E '+(i-N_LEC+1)), m?m[i][1]:textoDe(i), m?m[i][2]:'', m?m[i][3]:'', m?m[i][4]:(i<N_LEC?'':critEsc(currentGrado,i-N_LEC)), i<N_LEC?k[i]:'ADECUADA', etiqueta(v), resItem(a,i)||'SIN CALIFICAR']); } });
+    add(rep, "REPORTE");
+
+    // 4) ANALISIS por competencia y capacidad
+    const completos = est.filter(a => calcConsolidado(a).completo), gr = gruposCapacidad();
+    if(gr) add([["Competencia","Capacidad","Correcta/Adecuada","Parcial","Incorrecta/Inadecuada","No respondido","% logro"],
+        ...gr.map(x => { const st = statsGrupo(x, completos); return [x.comp, x.cap, st.ok, x.items[0]<N_LEC?'':st.pa, st.no, st.nr, completos.length?+st.logro.toFixed(1):'']; })], "ANALISIS");
+
+    // 5) Análisis por pregunta
+    add([["Texto","Pregunta","Desempeño","Clave","Correctas","Incorrectas","No respondido","% aciertos"],
+        ...Array.from({length:N_LEC},(_,i) => { let co=0,inc=0,nr=0; completos.forEach(a => { const r=resItem(a,i); if(r==="CORRECTA") co++; else if(r==="NO RESPONDIDO") nr++; else inc++; });
+            return [textoDe(i), "P"+(i%6+1), m?m[i][4]:'', k[i], co, inc, nr, completos.length?+(co/completos.length*100).toFixed(1):0]; })], "Por pregunta");
+
+    // 5b) SUM X ITEM: cuántos marcaron cada alternativa
+    add([["Pregunta","Clave","A","B","C","D","No respondida","Observación"],
+        ...conteoAlternativas(completos).map(f => ["P"+(f.i+1), f.clave, f.c.A, f.c.B, f.c.C, f.c.D, f.c.NR, f.alerta ? "La mayoría eligió "+f.dis : ""])], "Por alternativa");
+
+    // 6) Consolidado por estudiante
+    add([["#","Estudiante","Lectura correctas","Lectura incorrectas","Lectura N/R","Escritura adecuada","Escritura parcial","Escritura inadecuada","Escritura N/R","% logro","Resultado"],
+        ...est.map((a,i) => { const c = calcConsolidado(a); return [i+1, a.nombre||"", c.L.cor, c.L.inc, c.L.nr, c.E.ad, c.E.pa, c.E.ina, c.E.nr, c.completo?+c.pct.toFixed(1):"", !c.completo?"PENDIENTE":c.previo?"PREVIO AL GRADO":"EN EL GRADO"]; })], "Consolidado");
+
+    // 7) REPORTE ETAPA (sin código modular)
+    const prev = completos.filter(a => calcConsolidado(a).previo).length;
+    add([["INFORMACIÓN PARA REPORTAR " + IE_NOMBRE + " - EVALUACIÓN DIAGNÓSTICA DE SALIDA 2026 - Secundaria"], [],
+        ["Grado","Sección","N° de estudiantes evaluados en COMUNICACIÓN","N° de estudiantes previo al grado","Pendientes"],
+        [currentGrado.replace("°","º"), currentSeccion, completos.length, prev, est.length - completos.length]], "REPORTE ETAPA");
+
+    add([[IE_NOMBRE], ["Evaluación Diagnóstica de Salida - Comunicación 2026"], ["Grado", currentGrado], ["Sección", currentSeccion],
+        ["Total estudiantes", est.length], ["Matriz", m ? "Con capacidades y desempeños" : "Sin matriz (solo clave)"], ["Generado", new Date().toLocaleString("es-PE")]], "Info");
+    XLSX.writeFile(wb, `Evaluacion_Salida_${currentGrado.replace("°","")}_${currentSeccion}_${new Date().toISOString().slice(0,10)}.xlsx`);
+    mostrarToast("📊 Excel exportado", "success");
+}
+
+/* ═══════════════════════════════════════  IMPORTAR NOMBRES  ═════════════════════════════ */
+function importarExcel(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        try {
+            const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header:1, defval:"" });
+            if(rows.length < 2) { mostrarToast("⚠️ El archivo no tiene datos", "error"); return; }
+            const head = rows[0].map(h => String(h).trim().toUpperCase());
+            const nameCol = head.findIndex(h => h.includes("NOMBRE") || h.includes("APELLIDO") || h.includes("ESTUDIANTE"));
+            const col = nameCol >= 0 ? nameCol : (head[0]==="#" ? 1 : 0);
+            const existentes = new Set(lista().map(a => (a.nombre||"").trim().toLowerCase()));
+            const nuevos = rows.slice(1).map(r => String(r[col]||"").trim()).filter(n => n && !existentes.has(n.toLowerCase()));
+            if(!nuevos.length) { mostrarToast("⚠️ No hay nombres nuevos en el archivo", "error"); return; }
+            let n = siguienteN();
+            nuevos.forEach(nombre => { escribir(`alumnos/${nuevoId()}`, { n: n++, nombre }); });
+            mostrarToast(`📥 ${nuevos.length} estudiantes agregados`, "success");
+        } catch(err) { mostrarToast("❌ Error al leer el archivo: " + err.message, "error"); }
+    };
+    reader.readAsArrayBuffer(file);
+}
+
+
+/* ═══════════════════════════════════════  ETIQUETAS EN GRÁFICOS (cantidad y %)  ═════════ */
+if(typeof Chart !== "undefined" && Chart.register) Chart.register({
+    id: "valores",
+    afterDatasetsDraw(chart) {
+        const o = chart.options.plugins && chart.options.plugins.valores; if(o === false) return;
+        const ctx = chart.ctx, tipo = chart.config.type;
+        chart.data.datasets.forEach((ds, di) => {
+            const meta = chart.getDatasetMeta(di); if(meta.hidden) return;
+            const total = ds.data.reduce((a,b) => a + (+b||0), 0);
+            meta.data.forEach((el, i) => {
+                const v = +ds.data[i]; if(!v && v !== 0) return;
+                let txt = typeof ds._fmt === "function" ? ds._fmt(v, i, total) : (/%/.test(ds.label||"") ? v + "%" : tipo === "doughnut" ? `${v} (${total ? (v/total*100).toFixed(1) : 0}%)` : String(v));
+                if(tipo === "doughnut" && !v) return;
+                ctx.save();
+                ctx.font = "bold 12px Inter, Arial, sans-serif";
+                ctx.fillStyle = tipo === "doughnut" ? "#fff" : ((o && o.ink) || "#e2e8f0");
+                ctx.textAlign = "center"; ctx.textBaseline = "middle";
+                let x, y;
+                if(tipo === "doughnut") { const p = el.tooltipPosition(); x = p.x; y = p.y; }
+                else if(chart.options.indexAxis === "y") { ctx.textAlign = "left"; x = el.x + 6; y = el.y; }
+                else { x = el.x; y = el.y - 10; }
+                ctx.fillText(txt, x, y); ctx.restore();
+            });
+        });
+    }
+});
+
+/* ═══════════════════════════════════════  DATOS DEL REPORTE  ════════════════════════════ */
+function necesitaRefuerzoL(L) { return (L.inc + L.nr) / N_LEC * 100 > 50; }
+function necesitaRefuerzoE(E) { return (E.ina + E.nr) >= 2 || (E.ina + E.pa) / N_ESC * 100 > 50; }
+const pctTxt = (n, t) => t ? (n / t * 100).toFixed(1) + "%" : "0%";
+function datosReporte() {
+    const est = lista(), filas = est.map(a => ({ a, c: calcConsolidado(a) }));
+    const comp = filas.filter(f => f.c.completo);
+    const enGrado = comp.filter(f => !f.c.previo).length, previo = comp.length - enGrado;
+    const L = { cor:0, inc:0, nr:0 }, E = { ad:0, pa:0, ina:0, nr:0 }, niv = { AD:0, A:0, B:0, C:0 };
+    let refL = 0, refE = 0;
+    comp.forEach(({c}) => {
+        L.cor += c.L.cor; L.inc += c.L.inc; L.nr += c.L.nr; E.ad += c.E.ad; E.pa += c.E.pa; E.ina += c.E.ina; E.nr += c.E.nr;
+        niv[getNivelLogro(c.L.cor / N_LEC * 100)]++;
+        if(necesitaRefuerzoL(c.L)) refL++; if(necesitaRefuerzoE(c.E)) refE++;
+    });
+    const compA = comp.map(f => f.a), m = getMatriz(), k = claveGrado();
+    const caps = (gruposCapacidad() || []).map(x => ({ ...x, s: statsGrupo(x, compA) }));
+    const des = []; if(m) m.forEach((r,i) => { let x = des.find(o => o.cap===r[3] && o.des===r[4]); if(!x) des.push(x = { comp:r[2], cap:r[3], des:r[4], items:[] }); x.items.push(i); });
+    des.forEach(x => x.s = statsGrupo(x, compA));
+    const preg = Array.from({length:N_LEC}, (_,i) => { let co=0, inc=0, nr=0; compA.forEach(a => { const r = resItem(a,i); if(r==="CORRECTA") co++; else if(r==="NO RESPONDIDO") nr++; else inc++; });
+        return { i, texto: textoDe(i), des: m ? m[i][4] : "", cap: m ? m[i][3] : "", clave: k[i], co, inc, nr }; });
+    const crit = Array.from({length:N_ESC}, (_,i) => { const o = { ad:0, pa:0, ina:0, nr:0 }; compA.forEach(a => { const v = escDe(a,i); if(v==="ADECUADA") o.ad++; else if(v==="PARCIAL") o.pa++; else if(v==="INADECUADA") o.ina++; else o.nr++; });
+        return { i, nombre: critEsc(currentGrado,i), ...o }; });
+    const alt = conteoAlternativas(compA);
+    return { est, filas, comp, enGrado, previo, pend: est.length - comp.length, L, E, niv, refL, refE, caps, des, preg, crit, m, alt,
+             fecha: new Date().toLocaleDateString("es-PE", { day:"2-digit", month:"long", year:"numeric" }) };
+}
+
+/* Gráficos como imagen (fondo blanco, con cantidades y %) */
+const COL = { ok:"#16a34a", no:"#dc2626", nr:"#6b7280", pa:"#f59e0b", ad:"#16a34a", AD:"#4f46e5", A:"#16a34a", B:"#f59e0b", C:"#dc2626" };
+function chartImg(config, w = 900, h = 420) {
+    const host = document.createElement("div"); host.style.cssText = "position:fixed;left:-10000px;top:0;width:"+w+"px;height:"+h+"px;";
+    const c = document.createElement("canvas"); c.width = w; c.height = h; c.style.width = w+"px"; c.style.height = h+"px"; host.appendChild(c); document.body.appendChild(host);
+    const base = { responsive:false, animation:false, devicePixelRatio:2,
+        plugins: { legend:{ labels:{ color:"#111", font:{ size:13 } } }, title:{ display:!!config.titulo, text:config.titulo, color:"#111", font:{ size:16, weight:"bold" } }, valores:{ ink:"#111" } },
+        scales: config.type === "doughnut" ? {} : { x:{ ticks:{ color:"#111", font:{ size:11 } }, grid:{ color:"#eee" } }, y:{ ticks:{ color:"#111", font:{ size:11 } }, grid:{ color:"#eee" } } } };
+    const opt = config.options || {};
+    if(config.valores && config.valores.fmt) config.data.datasets.forEach(ds => ds._fmt = config.valores.fmt);
+    const ch = new Chart(c, { type: config.type, data: config.data, options: { ...base, ...opt, plugins: { ...base.plugins, ...(opt.plugins||{}) }, scales: config.type==="doughnut" ? undefined : { x:{ ...base.scales.x, ...((opt.scales||{}).x||{}) }, y:{ ...base.scales.y, ...((opt.scales||{}).y||{}) } } },
+        plugins: [{ id:"fondo", beforeDraw: chart => { const x = chart.ctx; x.save(); x.globalCompositeOperation = "destination-over"; x.fillStyle = "#fff"; x.fillRect(0,0,chart.width,chart.height); x.restore(); } }] });
+    const url = c.toDataURL("image/png"); ch.destroy(); host.remove(); return url;
+}
+const fmtNP = (v,i,t) => `${v} (${t ? (v/t*100).toFixed(1) : 0}%)`;
+function graficosReporte(d) {
+    const G = {};
+    G.resultado = chartImg({ type:"doughnut", titulo:"Resultado de la evaluación (lectura + escritura)",
+        data:{ labels:["En el grado (≥60%)","Previo al grado (<60%)"], datasets:[{ data:[d.enGrado, d.previo], backgroundColor:[COL.ok, COL.no] }] },
+        options:{ plugins:{ legend:{ position:"bottom", labels:{ color:"#111", font:{ size:13 } } } } } }, 700, 420);
+    const tL = d.L.cor + d.L.inc + d.L.nr, tE = d.E.ad + d.E.pa + d.E.ina + d.E.nr;
+    G.lectura = chartImg({ type:"bar", titulo:"Lee diversos tipos de textos — respuestas", valores:{ fmt:(v)=>`${v} (${pctTxt(v,tL)})` },
+        data:{ labels:["Correcta","Incorrecta","No respondida"], datasets:[{ label:"Cantidad", data:[d.L.cor, d.L.inc, d.L.nr], backgroundColor:[COL.ok, COL.no, COL.nr] }] },
+        options:{ plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true, grace:"12%" } } } });
+    G.escritura = chartImg({ type:"bar", titulo:"Escribe diversos tipos de textos — respuestas", valores:{ fmt:(v)=>`${v} (${pctTxt(v,tE)})` },
+        data:{ labels:["Adecuada","Parcialmente adecuada","Inadecuada","No respondida"], datasets:[{ label:"Cantidad", data:[d.E.ad, d.E.pa, d.E.ina, d.E.nr], backgroundColor:[COL.ok, COL.pa, COL.no, COL.nr] }] },
+        options:{ plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true, grace:"12%" } } } });
+    G.niveles = chartImg({ type:"doughnut", titulo:"Niveles de logro en lectura",
+        data:{ labels:["AD (≥90%)","A (66–89%)","B (50–65%)","C (<50%)"], datasets:[{ data:[d.niv.AD, d.niv.A, d.niv.B, d.niv.C], backgroundColor:[COL.AD, COL.A, COL.B, COL.C] }] },
+        options:{ plugins:{ legend:{ position:"bottom", labels:{ color:"#111", font:{ size:13 } } } } } }, 700, 420);
+    if(d.caps.length) G.capacidades = chartImg({ type:"bar", titulo:"% de logro por capacidad", valores:{ fmt:v=>v+"%" },
+        data:{ labels: d.caps.map(x => (x.items[0]<N_LEC?"Lee: ":"Escribe: ") + (x.cap.length>55 ? x.cap.slice(0,53)+"…" : x.cap)), datasets:[{ label:"% logro", data: d.caps.map(x => +x.s.logro.toFixed(1)), backgroundColor: d.caps.map(x => x.s.logro<60 ? COL.no : COL.ok) }] },
+        options:{ indexAxis:"y", plugins:{ legend:{ display:false } }, scales:{ x:{ min:0, max:110 } } } }, 900, 120 + d.caps.length*48);
+    G.preguntas = chartImg({ type:"bar", titulo:"% de aciertos por pregunta de lectura", valores:{ fmt:v=>v+"%" },
+        data:{ labels: d.preg.map(p => "P"+(p.i+1)), datasets:[{ label:"% aciertos", data: d.preg.map(p => d.comp.length ? +(p.co/d.comp.length*100).toFixed(0) : 0), backgroundColor: d.preg.map(p => d.comp.length && p.co/d.comp.length < .6 ? COL.no : COL.ok) }] },
+        options:{ plugins:{ legend:{ display:false } }, scales:{ y:{ min:0, max:110 } } } }, 900, 400);
+    return G;
+}
+
+/* ═══════════════════════════════════════  VISTA DEL REPORTE (HTML)  ═════════════════════ */
+function htmlReporte(d, G) {
+    const t = (cab, filas) => `<table class="rp-t"><thead><tr>${cab.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${filas.map(f=>`<tr>${f.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+    const n = d.comp.length, tL = d.L.cor+d.L.inc+d.L.nr, tE = d.E.ad+d.E.pa+d.E.ina+d.E.nr;
+    const img = (src, w) => src ? `<div class="rp-g"><img src="${src}" style="width:${w||100}%"></div>` : "";
+    return `<div class="rp">
+    <div class="rp-h"><div><b>${escHtml(IE_NOMBRE)}</b><br>EVALUACIÓN DIAGNÓSTICA DE SALIDA — COMUNICACIÓN 2026</div><div style="text-align:right">${currentGrado} grado — Sección "${escHtml(currentSeccion)}"<br>${d.fecha}</div></div>
+
+    <h2>1. Resumen general</h2>
+    ${t(["Indicador","Cantidad","Porcentaje"], [
+        ["Estudiantes registrados", d.est.length, "100%"],
+        ["Estudiantes evaluados (lectura y escritura completas)", n, pctTxt(n, d.est.length)],
+        ["<b>En el grado</b> (logro ≥ 60%) — aprobados", `<b>${d.enGrado}</b>`, `<b>${pctTxt(d.enGrado, n)}</b>`],
+        ["<b>Previo al grado</b> (logro < 60%) — requieren refuerzo escolar", `<b>${d.previo}</b>`, `<b>${pctTxt(d.previo, n)}</b>`],
+        ["Requieren refuerzo en lectura", d.refL, pctTxt(d.refL, n)],
+        ["Requieren refuerzo en escritura", d.refE, pctTxt(d.refE, n)],
+        ["Pendientes de completar", d.pend, pctTxt(d.pend, d.est.length)]])}
+    <div class="rp-2">${img(G.resultado)}${img(G.niveles)}</div>
+
+    <h2>2. Resultados por competencia</h2>
+    <div class="rp-2"><div>${t(["Lee diversos tipos de textos","Cantidad","%"], [["Correcta", d.L.cor, pctTxt(d.L.cor,tL)],["Incorrecta", d.L.inc, pctTxt(d.L.inc,tL)],["No respondida", d.L.nr, pctTxt(d.L.nr,tL)],["<b>Total</b>", `<b>${tL}</b>`, "<b>100%</b>"]])}</div>
+    <div>${t(["Escribe diversos tipos de textos","Cantidad","%"], [["Adecuada", d.E.ad, pctTxt(d.E.ad,tE)],["Parcialmente adecuada", d.E.pa, pctTxt(d.E.pa,tE)],["Inadecuada", d.E.ina, pctTxt(d.E.ina,tE)],["No respondida", d.E.nr, pctTxt(d.E.nr,tE)],["<b>Total</b>", `<b>${tE}</b>`, "<b>100%</b>"]])}</div></div>
+    <div class="rp-2">${img(G.lectura)}${img(G.escritura)}</div>
+
+    <h2>3. Resultados por capacidad</h2>
+    ${d.caps.length ? img(G.capacidades) + t(["Competencia","Capacidad","Correcta / Adecuada","Parcial","Incorrecta / Inadecuada","No respondida","% logro"],
+        d.caps.map(x => [escHtml(x.comp), escHtml(x.cap), `${x.s.ok} (${pctTxt(x.s.ok,x.s.t)})`, x.items[0]<N_LEC ? "—" : `${x.s.pa} (${pctTxt(x.s.pa,x.s.t)})`, `${x.s.no} (${pctTxt(x.s.no,x.s.t)})`, `${x.s.nr} (${pctTxt(x.s.nr,x.s.t)})`, `<b>${x.s.logro.toFixed(1)}%</b>`]))
+      : `<p class="rp-n">Este grado no tiene matriz con capacidades. Complétala en la pestaña ⚙️ MATRIZ.</p>`}
+
+    ${d.des.length ? `<h2>4. Resultados por capacidad y desempeño</h2>` + t(["Capacidad","Desempeño","Preguntas","Correcta / Adecuada","Parcial","Incorrecta / Inadecuada","No respondida","% logro"],
+        d.des.map(x => [escHtml(x.cap), escHtml(x.des), x.items.map(i => i<N_LEC ? "P"+(i+1) : "E"+(i-N_LEC+1)).join(", "), pctTxt(x.s.ok,x.s.t), x.items[0]<N_LEC ? "—" : pctTxt(x.s.pa,x.s.t), pctTxt(x.s.no,x.s.t), pctTxt(x.s.nr,x.s.t), `<b>${x.s.logro.toFixed(1)}%</b>`])) : ""}
+
+    <h2>${d.des.length ? 5 : 4}. Resultados por pregunta</h2>
+    ${img(G.preguntas)}
+    ${t(["Pregunta","Texto","Desempeño","Clave","Correctas","Incorrectas","No respondidas","% aciertos"], d.preg.map(p => ["P"+(p.i+1), escHtml(p.texto), escHtml(p.des), p.clave, p.co, p.inc, p.nr, `<b>${pctTxt(p.co, n)}</b>`]))}
+    <h3 style="font-size:14px;margin:14px 0 4px;">Respuestas por alternativa (cuántos marcaron A, B, C o D)</h3>
+    ${t(["Pregunta","Clave","A","B","C","D","N/R","Observación"], d.alt.map(f => ["P"+(f.i+1), `<b>${f.clave}</b>`, ...["A","B","C","D","NR"].map(l => { const v = `${f.c[l]} (${pctTxt(f.c[l], f.tot)})`; return l===f.clave ? `<b style="color:#16a34a">${v}</b>` : (f.alerta && l===f.dis ? `<b style="color:#dc2626">${v}</b>` : v); }), f.alerta ? `La mayoría eligió ${f.dis}` : ""]))}
+    ${t(["Criterio de escritura","Adecuada","Parcial","Inadecuada","No respondida","% logro"], d.crit.map(c => [escHtml(c.nombre), `${c.ad} (${pctTxt(c.ad,n)})`, `${c.pa} (${pctTxt(c.pa,n)})`, `${c.ina} (${pctTxt(c.ina,n)})`, `${c.nr} (${pctTxt(c.nr,n)})`, `<b>${pctTxt(c.ad+c.pa,n)}</b>`]))}
+
+    <h2>${d.des.length ? 6 : 5}. Resultados por estudiante</h2>
+    ${t(["N°","Estudiante","Lectura (de 18)","% lectura","Nivel","Escritura A+B (de 7)","% logro total","Resultado","Refuerzo"],
+        d.filas.map(({a,c},i) => [i+1, escHtml(a.nombre||"Sin nombre"), c.L.completo ? c.L.cor : "—", c.L.completo ? (c.L.cor/N_LEC*100).toFixed(1)+"%" : "—", c.L.completo ? getNivelLogro(c.L.cor/N_LEC*100) : "—",
+            c.E.completo ? c.E.ad + c.E.pa : "—", c.completo ? c.pct.toFixed(1)+"%" : "—", !c.completo ? "Pendiente" : c.previo ? "<b style='color:#dc2626'>Previo al grado</b>" : "<b style='color:#16a34a'>En el grado</b>",
+            !c.completo ? "—" : [necesitaRefuerzoL(c.L) ? "Lectura" : "", necesitaRefuerzoE(c.E) ? "Escritura" : ""].filter(Boolean).join(" y ") || "No"]))}
+
+    <h2>${d.des.length ? 7 : 6}. Información para reportar</h2>
+    ${t(["Grado","Sección","N° de estudiantes evaluados en Comunicación","N° de estudiantes previo al grado","% previo al grado"], [[currentGrado, escHtml(currentSeccion), n, d.previo, pctTxt(d.previo, n)]])}
+    <p class="rp-n">Criterios: logro total = (lectura correctas + escritura adecuada o parcial) ÷ 25. Previo al grado: menos de 60%. Refuerzo en lectura: más del 50% de respuestas incorrectas o no respondidas. Refuerzo en escritura: 2 o más criterios inadecuados o no respondidos, o más del 50% parcial + inadecuado. Niveles de lectura: AD ≥ 90%, A 66–89%, B 50–65%, C < 50%.</p>
+    </div>`;
+}
+function textoResumen(d) {
+    const n = d.comp.length, tL = d.L.cor+d.L.inc+d.L.nr, tE = d.E.ad+d.E.pa+d.E.ina+d.E.nr;
+    const l = [`${IE_NOMBRE}`, `Evaluación diagnóstica de salida — Comunicación 2026`, `${currentGrado} grado, sección "${currentSeccion}" — ${d.fecha}`, ``,
+        `Estudiantes registrados: ${d.est.length}`, `Evaluados (completos): ${n}`,
+        `En el grado (≥60%): ${d.enGrado} (${pctTxt(d.enGrado,n)})`, `Previo al grado (<60%): ${d.previo} (${pctTxt(d.previo,n)})`,
+        `Requieren refuerzo en lectura: ${d.refL} (${pctTxt(d.refL,n)})`, `Requieren refuerzo en escritura: ${d.refE} (${pctTxt(d.refE,n)})`, `Pendientes: ${d.pend}`, ``,
+        `LECTURA — Correctas: ${d.L.cor} (${pctTxt(d.L.cor,tL)}) | Incorrectas: ${d.L.inc} (${pctTxt(d.L.inc,tL)}) | No respondidas: ${d.L.nr} (${pctTxt(d.L.nr,tL)})`,
+        `ESCRITURA — Adecuadas: ${d.E.ad} (${pctTxt(d.E.ad,tE)}) | Parciales: ${d.E.pa} (${pctTxt(d.E.pa,tE)}) | Inadecuadas: ${d.E.ina} (${pctTxt(d.E.ina,tE)}) | No respondidas: ${d.E.nr} (${pctTxt(d.E.nr,tE)})`,
+        `Niveles de lectura — AD: ${d.niv.AD} | A: ${d.niv.A} | B: ${d.niv.B} | C: ${d.niv.C}`];
+    const conf = d.alt.filter(f => f.alerta); if(conf.length) { l.push("", "PREGUNTAS CON CONFUSIÓN FRECUENTE"); conf.forEach(f => l.push(`- P${f.i+1}: clave ${f.clave}, la mayoría eligió ${f.dis} (${f.c[f.dis]} estudiantes)`)); }
+    if(d.caps.length) { l.push("", "LOGRO POR CAPACIDAD"); d.caps.forEach(x => l.push(`- ${x.cap}: ${x.s.logro.toFixed(1)}%${x.s.logro<60?"  ← reforzar":""}`)); }
+    return l.join("\n");
+}
+
+/* ═══════════════════════════════════════  MODAL Y DESCARGAS  ════════════════════════════ */
+let repActual = null;
+function abrirReporte() {
+    if(!lista().length) { mostrarToast("⚠️ Primero genera la tabla de una sección con estudiantes", "error"); return; }
+    const d = datosReporte();
+    if(!d.comp.length) mostrarToast("⚠️ Aún no hay estudiantes con lectura y escritura completas: el reporte saldrá en cero", "error");
+    const G = graficosReporte(d); repActual = { d, G };
+    document.getElementById("repCuerpo").innerHTML = htmlReporte(d, G);
+    document.getElementById("repModal").style.display = "block"; document.body.style.overflow = "hidden"; document.body.classList.add("rep-print");
+}
+function cerrarReporte() { document.getElementById("repModal").style.display = "none"; document.body.style.overflow = ""; document.body.classList.remove("rep-print"); }
+const nombreArchivo = ext => `Reporte_Salida_Comunicacion_${gKey(currentGrado)}_${String(currentSeccion).replace(/[^A-Za-z0-9]/g,"")}_${new Date().toISOString().slice(0,10)}.${ext}`;
+function descargarBlob(blob, nombre) { const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
+function cargarScript(src) { return new Promise((ok, ko) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => ko(new Error("No se pudo cargar " + src)); document.head.appendChild(s); }); }
+
+async function reportePDF() {
+    if(!repActual) return; const b = document.getElementById("btnRepPDF"); b.disabled = true; b.textContent = "⏳ Generando PDF…";
+    try {
+        if(typeof html2pdf === "undefined") await cargarScript("https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js");
+        const el = document.querySelector("#repCuerpo .rp");
+        await html2pdf().set({ margin:[10,8,12,8], filename:nombreArchivo("pdf"), image:{ type:"jpeg", quality:0.95 },
+            html2canvas:{ scale:2, backgroundColor:"#ffffff", useCORS:true }, jsPDF:{ unit:"mm", format:"a4", orientation:"portrait" },
+            pagebreak:{ mode:["css","legacy"], avoid:["tr",".rp-g","h2"] } }).from(el).save();
+        mostrarToast("📄 PDF descargado", "success");
+    } catch(e) { mostrarToast("❌ No se pudo crear el PDF. Usa 🖨️ Imprimir › Guardar como PDF. (" + e.message + ")", "error"); }
+    b.disabled = false; b.textContent = "📄 DESCARGAR PDF";
+}
+
+async function reporteExcel() {
+    if(!repActual) return; const { d, G } = repActual, b = document.getElementById("btnRepXLS"); b.disabled = true; b.textContent = "⏳ Generando Excel…";
+    try {
+        if(typeof ExcelJS === "undefined") await cargarScript("https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js");
+        const wb = new ExcelJS.Workbook(); wb.creator = IE_NOMBRE;
+        const n = d.comp.length, tL = d.L.cor+d.L.inc+d.L.nr, tE = d.E.ad+d.E.pa+d.E.ina+d.E.nr;
+        const naranja = { type:"pattern", pattern:"solid", fgColor:{ argb:"FFF97316" } }, gris = { type:"pattern", pattern:"solid", fgColor:{ argb:"FFF1F5F9" } };
+        const borde = { top:{style:"thin",color:{argb:"FFCBD5E1"}}, left:{style:"thin",color:{argb:"FFCBD5E1"}}, bottom:{style:"thin",color:{argb:"FFCBD5E1"}}, right:{style:"thin",color:{argb:"FFCBD5E1"}} };
+        const fr = (x, t) => t ? x / t : 0;
+        function tabla(ws, fila, cab, filas, pctCols = []) {
+            const h = ws.getRow(fila); cab.forEach((c,i) => { const cl = h.getCell(i+1); cl.value = c; cl.font = { bold:true, color:{ argb:"FFFFFFFF" } }; cl.fill = naranja; cl.border = borde; cl.alignment = { wrapText:true, vertical:"middle", horizontal:"center" }; });
+            filas.forEach((f, j) => { const r = ws.getRow(fila+1+j); f.forEach((v,i) => { const cl = r.getCell(i+1); cl.value = v; cl.border = borde; cl.alignment = { wrapText:true, vertical:"middle" }; if(pctCols.includes(i)) cl.numFmt = "0.0%"; if(j%2) cl.fill = gris; }); });
+            return fila + filas.length + 2;
+        }
+        function titulo(ws, txt, sub) { ws.mergeCells("A1:H1"); ws.getCell("A1").value = txt; ws.getCell("A1").font = { bold:true, size:14 }; ws.mergeCells("A2:H2"); ws.getCell("A2").value = sub; ws.getCell("A2").font = { color:{ argb:"FF475569" } }; }
+        const sub = `${IE_NOMBRE} — Evaluación diagnóstica de salida, Comunicación 2026 — ${currentGrado} "${currentSeccion}" — ${d.fecha}`;
+        const imagen = (ws, src, col, fila, w, h) => { if(!src) return; const id = wb.addImage({ base64: src.split(",")[1], extension:"png" }); ws.addImage(id, { tl:{ col, row:fila }, ext:{ width:w, height:h } }); };
+
+        // Hoja 1: Reporte (resumen + gráficos)
+        let ws = wb.addWorksheet("Reporte", { views:[{ showGridLines:false }] }); ws.columns = [{width:52},{width:14},{width:14}];
+        titulo(ws, "REPORTE DE RESULTADOS", sub);
+        let r = tabla(ws, 4, ["Indicador","Cantidad","Porcentaje"], [
+            ["Estudiantes registrados", d.est.length, 1], ["Estudiantes evaluados (completos)", n, fr(n,d.est.length)],
+            ["En el grado (logro ≥ 60%) — aprobados", d.enGrado, fr(d.enGrado,n)], ["Previo al grado (logro < 60%) — requieren refuerzo", d.previo, fr(d.previo,n)],
+            ["Requieren refuerzo en lectura", d.refL, fr(d.refL,n)], ["Requieren refuerzo en escritura", d.refE, fr(d.refE,n)], ["Pendientes de completar", d.pend, fr(d.pend,d.est.length)]], [2]);
+        r = tabla(ws, r, ["Lee diversos tipos de textos","Cantidad","Porcentaje"], [["Correcta",d.L.cor,fr(d.L.cor,tL)],["Incorrecta",d.L.inc,fr(d.L.inc,tL)],["No respondida",d.L.nr,fr(d.L.nr,tL)]], [2]);
+        r = tabla(ws, r, ["Escribe diversos tipos de textos","Cantidad","Porcentaje"], [["Adecuada",d.E.ad,fr(d.E.ad,tE)],["Parcialmente adecuada",d.E.pa,fr(d.E.pa,tE)],["Inadecuada",d.E.ina,fr(d.E.ina,tE)],["No respondida",d.E.nr,fr(d.E.nr,tE)]], [2]);
+        r = tabla(ws, r, ["Nivel de logro en lectura","Cantidad","Porcentaje"], [["AD (≥ 90%)",d.niv.AD,fr(d.niv.AD,n)],["A (66–89%)",d.niv.A,fr(d.niv.A,n)],["B (50–65%)",d.niv.B,fr(d.niv.B,n)],["C (< 50%)",d.niv.C,fr(d.niv.C,n)]], [2]);
+        imagen(ws, G.resultado, 4, 3, 470, 282); imagen(ws, G.niveles, 4, 19, 470, 282);
+        imagen(ws, G.lectura, 4, 35, 560, 261); imagen(ws, G.escritura, 4, 50, 560, 261);
+
+        // Hoja 2: Por capacidad
+        ws = wb.addWorksheet("Por capacidad", { views:[{ showGridLines:false }] }); ws.columns = [{width:40},{width:48},{width:14},{width:12},{width:14},{width:14},{width:12}];
+        titulo(ws, "RESULTADOS POR COMPETENCIA Y CAPACIDAD", sub);
+        if(d.caps.length) {
+            r = tabla(ws, 4, ["Competencia","Capacidad","Correcta / Adecuada","Parcial","Incorrecta / Inadecuada","No respondida","% logro"],
+                d.caps.map(x => [x.comp, x.cap, x.s.ok, x.items[0]<N_LEC ? "—" : x.s.pa, x.s.no, x.s.nr, x.s.logro/100]), [6]);
+            imagen(ws, G.capacidades, 0, r, 760, Math.round(760 * (120 + d.caps.length*48) / 900)); r += 20;
+            if(d.des.length) tabla(ws, r, ["Capacidad","Desempeño","Preguntas","% correcta / adecuada","% parcial","% incorrecta / inadecuada","% no respondida","% logro"],
+                d.des.map(x => [x.cap, x.des, x.items.map(i => i<N_LEC ? "P"+(i+1) : "E"+(i-N_LEC+1)).join(", "), fr(x.s.ok,x.s.t), x.items[0]<N_LEC ? "—" : fr(x.s.pa,x.s.t), fr(x.s.no,x.s.t), fr(x.s.nr,x.s.t), x.s.logro/100]), [3,4,5,6,7]);
+        } else ws.getCell("A4").value = "Este grado no tiene matriz con capacidades (pestaña ⚙️ MATRIZ).";
+
+        // Hoja 3: Por pregunta
+        ws = wb.addWorksheet("Por pregunta", { views:[{ showGridLines:false }] }); ws.columns = [{width:10},{width:40},{width:48},{width:8},{width:11},{width:12},{width:14},{width:12}];
+        titulo(ws, "RESULTADOS POR PREGUNTA", sub);
+        r = tabla(ws, 4, ["Pregunta","Texto","Desempeño","Clave","Correctas","Incorrectas","No respondidas","% aciertos"], d.preg.map(p => ["P"+(p.i+1), p.texto, p.des, p.clave, p.co, p.inc, p.nr, fr(p.co,n)]), [7]);
+        r = tabla(ws, r, ["Criterio","Criterio de escritura","","","Adecuada","Parcial","Inadecuada / N.R.","% logro"], d.crit.map((c,i) => ["E"+(i+1), c.nombre, "", "", c.ad, c.pa, c.ina + c.nr, fr(c.ad+c.pa,n)]), [7]);
+        imagen(ws, G.preguntas, 0, r, 800, 356);
+
+        // Hoja: Por alternativa (como SUM X ITEM)
+        ws = wb.addWorksheet("Por alternativa", { views:[{ showGridLines:false }] }); ws.columns = [{width:10},{width:8},{width:12},{width:12},{width:12},{width:12},{width:12},{width:26}];
+        titulo(ws, "RESPUESTAS POR ALTERNATIVA (LECTURA)", sub);
+        tabla(ws, 4, ["Pregunta","Clave","A","B","C","D","No respondida","Observación"], d.alt.map(f => ["P"+(f.i+1), f.clave, ...["A","B","C","D","NR"].map(l => `${f.c[l]} (${pctTxt(f.c[l], f.tot)})`), f.alerta ? `La mayoría eligió ${f.dis}` : ""]));
+        d.alt.forEach((f, j) => { const row = ws.getRow(5+j); ["A","B","C","D"].forEach((l, q) => { const cl = row.getCell(3+q);
+            if(l === f.clave) { cl.font = { bold:true, color:{ argb:"FF15803D" } }; cl.fill = { type:"pattern", pattern:"solid", fgColor:{ argb:"FFDCFCE7" } }; }
+            else if(f.alerta && l === f.dis) { cl.font = { bold:true, color:{ argb:"FFB91C1C" } }; cl.fill = { type:"pattern", pattern:"solid", fgColor:{ argb:"FFFEE2E2" } }; } }); });
+
+        // Hoja 4: Estudiantes
+        ws = wb.addWorksheet("Estudiantes", { views:[{ showGridLines:false }] }); ws.columns = [{width:6},{width:36},{width:12},{width:12},{width:8},{width:14},{width:13},{width:18},{width:20}];
+        titulo(ws, "RESULTADOS POR ESTUDIANTE", sub);
+        tabla(ws, 4, ["N°","Estudiante","Lectura (de 18)","% lectura","Nivel","Escritura A+B (de 7)","% logro total","Resultado","Refuerzo"],
+            d.filas.map(({a,c},i) => [i+1, a.nombre||"Sin nombre", c.L.completo ? c.L.cor : "—", c.L.completo ? c.L.cor/N_LEC : "—", c.L.completo ? getNivelLogro(c.L.cor/N_LEC*100) : "—",
+                c.E.completo ? c.E.ad+c.E.pa : "—", c.completo ? c.pct/100 : "—", !c.completo ? "Pendiente" : c.previo ? "Previo al grado" : "En el grado",
+                !c.completo ? "—" : [necesitaRefuerzoL(c.L) ? "Lectura" : "", necesitaRefuerzoE(c.E) ? "Escritura" : ""].filter(Boolean).join(" y ") || "No"]), [3,6]);
+
+        // Hoja 5: Datos (como la hoja Datos)
+        ws = wb.addWorksheet("Datos"); const et = v => v === "NR" ? "SIN RESPUESTA" : (v || "");
+        tabla(ws, 1, ["Área","Estudiante","Grado","Sección", ...Array.from({length:N_TOTAL},(_,i)=>"P "+(i+1))],
+            d.est.map(a => ["COMUNICACIÓN", a.nombre||"", currentGrado.replace("°","º"), currentSeccion, ...Array.from({length:N_LEC},(_,i)=>et(lecDe(a,i))), ...Array.from({length:N_ESC},(_,i)=>et(escDe(a,i)))]));
+        ws.getColumn(2).width = 34;
+
+        // Hoja 6: Reporte para informar
+        ws = wb.addWorksheet("Para reportar", { views:[{ showGridLines:false }] }); ws.columns = [{width:10},{width:10},{width:26},{width:26},{width:16}];
+        titulo(ws, "INFORMACIÓN PARA REPORTAR", sub);
+        tabla(ws, 4, ["Grado","Sección","N° de estudiantes evaluados en Comunicación","N° de estudiantes previo al grado","% previo al grado"], [[currentGrado, currentSeccion, n, d.previo, fr(d.previo,n)]], [4]);
+        ws.getCell("A8").value = "Criterios: logro total = (lectura correctas + escritura adecuada o parcial) ÷ 25. Previo al grado: menos de 60%.";
+
+        const buf = await wb.xlsx.writeBuffer();
+        descargarBlob(new Blob([buf], { type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), nombreArchivo("xlsx"));
+        mostrarToast("📊 Excel con gráficos descargado", "success");
+    } catch(e) { mostrarToast("❌ No se pudo crear el Excel: " + e.message, "error"); console.error(e); }
+    b.disabled = false; b.textContent = "📊 DESCARGAR EXCEL";
+}
+async function copiarResumen() {
+    if(!repActual) return; const txt = textoResumen(repActual.d);
+    try { await navigator.clipboard.writeText(txt); mostrarToast("📋 Resumen copiado: pégalo en Word, WhatsApp o un correo", "success"); }
+    catch(_) { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); mostrarToast("📋 Resumen copiado", "success"); } catch(__) { mostrarToast("⚠️ No se pudo copiar", "error"); } ta.remove(); }
+}
+
+
+/* ═══════════════════════════════════════  IMPORTAR LISTA COMPLETA (todas las secciones)  ═ */
+const GRADO_TXT = { "PRIMERO":"1°","PRIMER":"1°","1":"1°","1RO":"1°","1ERO":"1°", "SEGUNDO":"2°","2":"2°","2DO":"2°", "TERCERO":"3°","TERCER":"3°","3":"3°","3RO":"3°","3ERO":"3°", "CUARTO":"4°","4":"4°","4TO":"4°", "QUINTO":"5°","5":"5°","5TO":"5°" };
+const normGrado = v => GRADO_TXT[String(v ?? "").toUpperCase().replace(/[°º.\s]/g,"").replace(/GRADO/,"")] || null;
+const normNombre = v => String(v ?? "").replace(/\s+/g," ").trim().toUpperCase();
+function importarListaCompleta(file) {
+    const reader = new FileReader();
+    reader.onload = async e => {
+        try {
+            const wb = XLSX.read(new Uint8Array(e.target.result), { type:"array" });
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header:1, defval:"" });
+            const cab = rows[0].map(h => String(h).toUpperCase());
+            const cN = cab.findIndex(h => /NOMBRE|APELLIDO|ESTUDIANTE/.test(h)), cG = cab.findIndex(h => /GRADO/.test(h)), cS = cab.findIndex(h => /SECCI/.test(h));
+            if(cN < 0 || cG < 0 || cS < 0) { mostrarToast("⚠️ El Excel debe tener columnas de NOMBRES, GRADO y SECCIÓN", "error"); return; }
+            const grupos = {}, errores = [];
+            rows.slice(1).forEach((r, i) => {
+                const nombre = normNombre(r[cN]), g = normGrado(r[cG]), sec = String(r[cS] ?? "").trim().toUpperCase();
+                if(!nombre && !r[cG] && !sec) return;
+                if(!nombre || !g || !sec) { errores.push(i + 2); return; }
+                (grupos[`${g}|${sec}`] = grupos[`${g}|${sec}`] || []).push(nombre);
+            });
+            const claves = Object.keys(grupos).sort();
+            const total = claves.reduce((t,k) => t + grupos[k].length, 0);
+            if(!total) { mostrarToast("⚠️ No se encontraron estudiantes en el archivo", "error"); return; }
+            if(!confirm(`Se importarán ${total} estudiantes en ${claves.length} secciones.\nLos que ya estén registrados no se duplicarán.${errores.length ? `\n\nSe omitirán ${errores.length} fila(s) incompletas: ${errores.slice(0,10).join(", ")}${errores.length>10?"…":""}` : ""}\n\n¿Continuar?`)) return;
+            setStatus("syncing", "🔄 Importando lista…");
+            let nuevos = 0, repetidos = 0;
+            for(const k of claves) {
+                const [g, sec] = k.split("|"), clave = claveFirebase(g, sec);
+                let existentes = {};
+                if(db) existentes = (await db.ref(`evaluaciones/${clave}/alumnos`).once("value")).val() || {};
+                else try { existentes = JSON.parse(localStorage.getItem("v4_" + clave) || "{}") || {}; } catch(_) {}
+                const ya = new Set(Object.values(existentes).map(a => normNombre(a && a.nombre)));
+                let n = Object.values(existentes).reduce((m,a) => Math.max(m, (a && a.n) || 0), 0);
+                const lote = {};
+                grupos[k].forEach(nombre => {
+                    if(ya.has(nombre)) { repetidos++; return; }
+                    ya.add(nombre);
+                    const id = db ? db.ref(`evaluaciones/${clave}/alumnos`).push().key : "l" + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+                    lote[id] = { n: ++n, nombre }; nuevos++;
+                });
+                if(!Object.keys(lote).length) continue;
+                if(db) await db.ref(`evaluaciones/${clave}/alumnos`).update(lote);
+                else { try { localStorage.setItem("v4_" + clave, JSON.stringify({ ...existentes, ...lote })); } catch(_) {} }
+            }
+            if(!db && seccionCargada) cargarLocal();
+            setStatus(db && firebaseOk ? "online" : "local", db ? "🟢 En línea — lista importada" : "💾 Modo local — lista importada");
+            mostrarToast(`✅ ${nuevos} estudiantes agregados en ${claves.length} secciones${repetidos ? ` · ${repetidos} ya existían` : ""}`, "success");
+        } catch(err) { setStatus("offline", "🔴 Error al importar"); mostrarToast("❌ No se pudo importar: " + err.message, "error"); console.error(err); }
+    };
+    reader.readAsArrayBuffer(file);
+}
+
+/* ═══════════════════════════════════════  EVENTOS  ══════════════════════════════════════ */
+document.getElementById("btnImportarTodo").onclick = () => document.getElementById("inputListaTodo").click();
+document.getElementById("inputListaTodo").onchange = (e) => { const f = e.target.files[0]; if(f) { importarListaCompleta(f); e.target.value = ""; } };
+document.getElementById("btnReporte").onclick = abrirReporte;
+document.getElementById("btnRepPDF").onclick = reportePDF;
+document.getElementById("btnRepXLS").onclick = reporteExcel;
+document.getElementById("btnRepCopiar").onclick = copiarResumen;
+document.getElementById("btnRepPrint").onclick = () => window.print();
+document.getElementById("btnRepCerrar").onclick = cerrarReporte;
+document.addEventListener("keydown", e => { if(e.key === "Escape" && document.getElementById("repModal").style.display === "block") cerrarReporte(); });
+iniciarFirebase();
+document.getElementById("btnGenerar").onclick       = generarTabla;
+document.getElementById("btnGuardar").onclick       = () => mostrarToast(db ? (pendientes ? "🔄 Guardando cambios…" : "✅ Todo está guardado: cada cambio se guarda al instante") : "💾 Modo local: guardado en este equipo", "success");
+document.getElementById("btnExportarExcel").onclick = exportarExcel;
+document.getElementById("btnAgregarEstudiante").onclick = () => { escribir(`alumnos/${nuevoId()}`, { n: siguienteN(), nombre: "" }); };
+document.getElementById("btnImportar").onclick = () => document.getElementById("inputImportar").click();
+document.getElementById("inputMatriz").onchange = (e) => { const f = e.target.files[0]; if(f) { cargarMatrizExcel(f); e.target.value = ""; } };
+escucharMatrices();
+document.getElementById("inputImportar").onchange = (e) => { const f = e.target.files[0]; if(f) { importarExcel(f); e.target.value = ""; } };
+["grado","seccion","tipoEvaluacion"].forEach(id => document.getElementById(id).addEventListener("change", () => {
+    if(document.getElementById("cardEvaluacion").style.display === "block") generarTabla();
+}));
+document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        const pane = document.getElementById("tab" + btn.getAttribute("data-tab"));
+        if(pane) pane.classList.add("active");
+        if(btn.getAttribute("data-tab") === "Matriz") renderMatrizEditor(editorGrado !== currentGrado || !matrizDirty);
+        actualizarResultados();
+    };
+});
+</script>
+
+</body>
+</html>
