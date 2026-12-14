@@ -888,26 +888,50 @@ let datosInstitucion = null;
 function gradoDeClave(key) { const m = key.match(/^eval_(\d)_(.+)$/); return m ? { g: m[1]+"°", s: m[2] } : null; }
 function renderInstitucional() {
     const cont = document.getElementById("contenidoInstitucional");
+    const GRADOS_IE = ["1°","2°","3°","4°","5°"];
+    const vacio = () => ({ reg:0, lecOk:0, escOk:0, eval:0, prev:0, sumaLec:0, niv:{AD:0,A:0,B:0,C:0} });
+    const sumar = (t, f) => { t.reg+=f.reg; t.lecOk+=f.lecOk; t.escOk+=f.escOk; t.eval+=f.eval; t.prev+=f.prev; t.sumaLec+=f.sumaLec; ["AD","A","B","C"].forEach(k => t.niv[k]+=f.niv[k]); return t; };
+    const pct = (n, d) => d ? (n / d * 100).toFixed(1) + "%" : "—";
     const pintar = todo => {
         datosInstitucion = todo;
-        const filas = Object.entries(todo).map(([key, sec]) => { const gs = gradoDeClave(key); if(!gs) return null;
-            const est = Object.values((sec && sec.alumnos) || {}); const cs = est.map(a => calcConsolidado(a, gs.g));
-            const comp = cs.filter(c => c.completo), prev = comp.filter(c => c.previo).length;
-            return { ...gs, reg: est.length, eval: comp.length, prev, pend: est.length - comp.length };
-        }).filter(f => f && f.reg).sort((a,b) => a.g.localeCompare(b.g) || a.s.localeCompare(b.s));
-        const T = filas.reduce((t,f) => ({ reg:t.reg+f.reg, eval:t.eval+f.eval, prev:t.prev+f.prev, pend:t.pend+f.pend }), { reg:0, eval:0, prev:0, pend:0 });
+        const secs = Object.entries(todo).map(([key, sec]) => {
+            const gs = gradoDeClave(key); if(!gs) return null;
+            const est = Object.values((sec && sec.alumnos) || {}).filter(a => a && typeof a === "object");
+            if(!est.length) return null;
+            const f = { ...gs, ...vacio() }; f.reg = est.length;
+            est.forEach(a => {
+                const L = calcLectura(a, gs.g), E = calcEscritura(a), C = calcConsolidado(a, gs.g);
+                if(L.completo){ f.lecOk++; f.sumaLec += L.cor; f.niv[getNivelLogro(L.cor / N_LEC * 100)]++; }
+                if(E.completo) f.escOk++;
+                if(C.completo){ f.eval++; if(C.previo) f.prev++; }
+            });
+            return f;
+        }).filter(Boolean).sort((a,b) => a.g.localeCompare(b.g) || a.s.localeCompare(b.s));
+        const T = secs.reduce(sumar, vacio());
+        const fila = (label, t) => `<tr><td style="text-align:left;font-weight:600;">${label}</td><td>${t.reg}</td><td>${t.lecOk}</td><td>${pct(t.sumaLec, t.lecOk * N_LEC)}</td><td>${t.escOk}</td><td>${t.eval}</td><td>${t.prev}</td><td>${pct(t.prev, t.eval)}</td></tr>`;
+        const filaNivel = (label, t) => `<tr><td style="text-align:left;font-weight:600;">${label}</td><td>${t.lecOk}</td>${["AD","A","B","C"].map(k => `<td>${t.niv[k]} (${pct(t.niv[k], t.lecOk)})</td>`).join("")}</tr>`;
+        const cab = `<tr><th>GRADO / SECCIÓN</th><th>REGISTRADOS</th><th>CON LECTURA COMPLETA</th><th>% LOGRO LECTURA</th><th>CON ESCRITURA COMPLETA</th><th>EVALUADOS (LECTURA + ESCRITURA)</th><th>PREVIO AL GRADO</th><th>% PREVIO</th></tr>`;
+        const porGrado = GRADOS_IE.map(g => { const t = secs.filter(s => s.g === g).reduce(sumar, vacio()); return t.reg ? fila(g, t) : ""; }).join("");
+        const porSeccion = secs.map(s => fila(`${s.g} "${escHtml(s.s)}"`, s)).join("");
+        const porNivelGrado = GRADOS_IE.map(g => { const t = secs.filter(s => s.g === g).reduce(sumar, vacio()); return t.lecOk ? filaNivel(g, t) : ""; }).join("");
+        const sinDatos = !secs.length ? '<p style="color:#94a3b8;">Aún no hay secciones con estudiantes registrados.</p>' : "";
         cont.innerHTML = `<div class="refuerzo-card">
-            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center;"><h3>🏛️ INFORMACIÓN PARA REPORTAR — ${IE_NOMBRE}</h3><button class="btn btn-secondary" onclick="renderInstitucional()">🔄 ACTUALIZAR</button></div>
-            <p style="font-size:12px;color:#94a3b8;margin:8px 0 16px;">Evaluación diagnóstica de salida — Comunicación 2026. Previo al grado: logro menor de ${UMBRAL_PREVIO}% (lectura + escritura).</p>
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center;"><h3>🏛️ RESUMEN DE LA IE — ${IE_NOMBRE}</h3><button class="btn btn-secondary" onclick="renderInstitucional()">🔄 ACTUALIZAR</button></div>
+            <p style="font-size:12px;color:#94a3b8;margin:8px 0 16px;">Evaluación diagnóstica de salida — Comunicación 2026. Lectura se cuenta desde que está completa; escritura y consolidado solo cuentan a quienes tienen las 25 respuestas. Previo al grado: logro menor de ${UMBRAL_PREVIO}%.</p>
+            ${sinDatos}
             <div class="refuerzo-stats">
-                <div class="stat-box"><div class="stat-number">${T.eval}</div><div>Evaluados en la IE</div></div>
+                <div class="stat-box"><div class="stat-number">${T.reg}</div><div>Estudiantes registrados</div></div>
+                <div class="stat-box"><div class="stat-number">${T.lecOk}</div><div>Con lectura completa</div></div>
                 <div class="stat-box"><div class="stat-number" style="color:#ef4444;">${T.prev}</div><div>Previo al grado</div></div>
-                <div class="stat-box"><div class="stat-number" style="color:#10b981;">${T.eval-T.prev}</div><div>En el grado</div></div>
-                <div class="stat-box"><div class="stat-number" style="color:#fbbf24;">${T.pend}</div><div>Pendientes de completar</div></div>
+                <div class="stat-box"><div class="stat-number" style="color:#10b981;">${T.eval - T.prev}</div><div>En el grado</div></div>
             </div>
-            <div class="table-wrapper"><table class="data-table"><thead><tr><th>GRADO</th><th>SECCIÓN</th><th>N° DE ESTUDIANTES EVALUADOS EN COMUNICACIÓN</th><th>N° DE ESTUDIANTES PREVIO AL GRADO</th><th>% PREVIO</th><th>PENDIENTES</th></tr></thead><tbody>
-            ${filas.map(f => `<tr><td>${f.g}</td><td>${escHtml(f.s)}</td><td>${f.eval}</td><td>${f.prev}</td><td>${f.eval?(f.prev/f.eval*100).toFixed(0)+'%':'—'}</td><td>${f.pend}</td></tr>`).join('') || '<tr><td colspan="6">Aún no hay secciones registradas.</td></tr>'}
-            </tbody></table></div></div>`;
+            <h3 style="margin-top:18px;">Por grado (todas las secciones)</h3>
+            <div class="table-wrapper"><table class="data-table"><thead>${cab}</thead><tbody>${porGrado || '<tr><td colspan="8">Sin datos.</td></tr>'}${fila("TOTAL IE", T)}</tbody></table></div>
+            <h3 style="margin-top:18px;">Niveles de logro en lectura por grado</h3>
+            <div class="table-wrapper"><table class="data-table"><thead><tr><th>GRADO</th><th>CON LECTURA COMPLETA</th><th>AD (≥90%)</th><th>A (66–89%)</th><th>B (50–65%)</th><th>C (&lt;50%)</th></tr></thead><tbody>${porNivelGrado || '<tr><td colspan="6">Sin datos de lectura completa.</td></tr>'}${filaNivel("TOTAL IE", T)}</tbody></table></div>
+            <h3 style="margin-top:18px;">Por sección</h3>
+            <div class="table-wrapper"><table class="data-table"><thead>${cab}</thead><tbody>${porSeccion || '<tr><td colspan="8">Sin secciones.</td></tr>'}</tbody></table></div>
+        </div>`;
     };
     if(db) { cont.innerHTML = '<div class="refuerzo-card"><p>🔄 Cargando todas las secciones…</p></div>'; db.ref("evaluaciones").once("value").then(s => pintar(s.val() || {})).catch(e => { cont.innerHTML = `<div class="refuerzo-card"><p style="color:#ef4444;">No se pudo leer: ${escHtml(e.message)}</p></div>`; }); }
     else { const todo = {}; for(let i=0;i<localStorage.length;i++){ const k = localStorage.key(i); if(k.startsWith("v4_eval_")) try { todo[k.slice(3)] = { alumnos: JSON.parse(localStorage.getItem(k)) }; } catch(_){} } pintar(todo); }
