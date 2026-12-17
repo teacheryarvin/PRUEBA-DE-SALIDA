@@ -1302,6 +1302,34 @@ if(typeof Chart !== "undefined" && Chart.register) Chart.register({
 });
 
 /* ═══════════════════════════════════════  DATOS DEL REPORTE  ════════════════════════════ */
+const compCorto = c => c.replace(/ en su lengua materna/i, "");
+/* Niveles AD/A/B/C por competencia para el reporte (misma lógica que la pestaña COMPETENCIA / CAPACIDAD) */
+function nivelesPorCompetencia(est = lista()) {
+    const grupos = competenciasItems();
+    const filas = est.map(a => ({ a, r: grupos.map(gp => nivelCompetencia(a, gp)) }));
+    const res = grupos.map((gp,k) => { const c = { AD:0, A:0, B:0, C:0 }; let n = 0; filas.forEach(f => { if(f.r[k]){ c[f.r[k].nivel]++; n++; } }); return { comp: gp.comp, items: gp.items.length, c, n }; });
+    return { grupos, filas, res };
+}
+/* Suma de las secciones: un {c, n} por competencia */
+function totalNiveles(secs) {
+    return secs[0].nc.grupos.map((_,k) => { const c = { AD:0, A:0, B:0, C:0 }; let n = 0; secs.forEach(sc => { const x = sc.nc.res[k]; n += x.n; Object.keys(c).forEach(l => c[l] += x.c[l]); }); return { c, n }; });
+}
+/* Estudiantes de todas las secciones del grado (A, B, C, D, E…), de Firebase o del equipo si no hay conexión */
+async function nivelesTodasSecciones() {
+    const g = currentGrado, porSec = {};
+    const leerLocal = () => { const todo = {}; for(let i=0;i<localStorage.length;i++){ const k = localStorage.key(i); if(k.startsWith("v4_eval_")) try { todo[k.slice(3)] = { alumnos: JSON.parse(localStorage.getItem(k)) }; } catch(_){} } return todo; };
+    let todo;
+    try {
+        if(db) todo = (await Promise.race([ db.ref("evaluaciones").once("value").then(x => x.val() || {}), new Promise((_,ko) => setTimeout(() => ko(new Error("tiempo agotado")), 8000)) ]));
+        else todo = leerLocal();
+    } catch(e) { mostrarToast("⚠️ No se pudieron leer todas las secciones de la nube (" + e.message + "). Se usan los datos de este equipo.", "error"); todo = leerLocal(); }
+    Object.entries(todo).forEach(([key, sec]) => {
+        const gs = gradoDeClave(key); if(!gs || gs.g !== g) return;
+        porSec[gs.s] = Object.entries((sec && sec.alumnos) || {}).filter(([,a]) => a && typeof a === "object").map(([id,a]) => ({ id, ...a })).sort((a,b) => (a.n||0)-(b.n||0));
+    });
+    porSec[currentSeccion] = lista();
+    return Array.from(new Set(["A","B","C","D","E", ...Object.keys(porSec)])).sort().map(sec => { const est = porSec[sec] || []; return { s: sec, est, nc: nivelesPorCompetencia(est) }; });
+}
 function necesitaRefuerzoL(L) { return (L.inc + L.nr) / N_LEC * 100 > 50; }
 function necesitaRefuerzoE(E) { return (E.ina + E.nr) >= 2 || (E.ina + E.pa) / N_ESC * 100 > 50; }
 const pctTxt = (n, t) => t ? (n / t * 100).toFixed(1) + "%" : "0%";
@@ -1365,10 +1393,38 @@ function graficosReporte(d) {
     G.preguntas = chartImg({ type:"bar", titulo:"% de aciertos por pregunta de lectura", valores:{ fmt:v=>v+"%" },
         data:{ labels: d.preg.map(p => "P"+(p.i+1)), datasets:[{ label:"% aciertos", data: d.preg.map(p => d.comp.length ? +(p.co/d.comp.length*100).toFixed(0) : 0), backgroundColor: d.preg.map(p => d.comp.length && p.co/d.comp.length < .6 ? COL.no : COL.ok) }] },
         options:{ plugins:{ legend:{ display:false } }, scales:{ y:{ min:0, max:110 } } } }, 900, 400);
+    G.nivSec = (d.secs || []).map(sc => sc.nc.res.map(x => x.n ? chartImg({ type:"doughnut", titulo: compCorto(x.comp) + " — Sección " + sc.s + " (" + x.n + " est.)",
+        data:{ labels:["AD (≥90%)","A (66–89%)","B (50–65%)","C (<50%)"], datasets:[{ data:[x.c.AD, x.c.A, x.c.B, x.c.C], backgroundColor:[COL.AD, COL.A, COL.B, COL.C] }] },
+        options:{ plugins:{ legend:{ position:"bottom", labels:{ color:"#111", font:{ size:13 } } } } } }, 700, 420) : null));
     return G;
 }
 
 /* ═══════════════════════════════════════  VISTA DEL REPORTE (HTML)  ═════════════════════ */
+function htmlNivelesCompetencia(d, G, t, img) {
+    const secs = d.secs || []; if(!secs.length) return "";
+    const NIV = ["AD","A","B","C"], COLH = { AD:"#4f46e5", A:"#16a34a", B:"#d97706", C:"#dc2626" }, ICO = { AD:"🏅", A:"✅", B:"⚠️", C:"❌" };
+    const DESC = { AD:"Logro destacado (≥90%)", A:"Logro esperado (66–89%)", B:"En proceso (50–65%)", C:"En inicio (<50%)" };
+    const grupos = secs[0].nc.grupos, corto1 = gp => gp.comp.split(" ")[0], tot = totalNiveles(secs);
+    const caja = (l, c, n) => `<div style="border:1px solid #e2e8f0;border-left:4px solid ${COLH[l]};border-radius:6px;padding:4px 8px;"><div style="font-size:18px;font-weight:800;color:${COLH[l]};">${c}</div><div style="font-size:11px;font-weight:700;color:${COLH[l]};">${ICO[l]} ${l}</div><div style="font-size:9.5px;color:#64748b;">${DESC[l]}</div><div style="font-size:10px;color:#64748b;">${pctTxt(c, n)} de los evaluados</div></div>`;
+    const comparativo = t(["Sección", ...grupos.flatMap(gp => ["Evaluados", ...NIV].map(h => `${escHtml(corto1(gp))}<br>${h}`))],
+        [...secs.map(sc => [`<b>${currentGrado} "${escHtml(sc.s)}"</b>`, ...sc.nc.res.flatMap(x => [x.n, ...NIV.map(l => x.c[l])])]),
+         [`<b>TOTAL ${currentGrado}</b>`, ...tot.flatMap(x => [`<b>${x.n}</b>`, ...NIV.map(l => `<b>${x.c[l]}</b>`)])]]);
+    const bloques = secs.map((sc, si) => {
+        if(!sc.est.length) return `<h3 style="font-size:14px;margin:16px 0 4px;">Sección ${escHtml(sc.s)}</h3><p class="rp-n">Sin estudiantes registrados en esta sección.</p>`;
+        const cards = sc.nc.res.map((x, k) => `<div class="rp-g"><div style="font-weight:700;font-size:12px;">${escHtml(x.comp)}</div>
+            <div style="font-size:10.5px;color:#64748b;margin:2px 0 4px;">${x.n} de ${sc.est.length} estudiante(s) con todas las preguntas de esta competencia (${x.items} ítems)</div>
+            ${x.n ? img(G.nivSec[si][k]) : `<p class="rp-n" style="color:#b45309;">Aún no hay estudiantes con esta competencia completa.</p>`}
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;">${NIV.map(l => caja(l, x.c[l], x.n)).join("")}</div></div>`).join("");
+        return `<div style="page-break-inside:avoid;"><h3 style="font-size:14px;margin:18px 0 4px;">Sección ${escHtml(sc.s)} — ${currentGrado} · ${sc.est.length} estudiante(s) registrados</h3>
+            <div class="rp-2">${cards}</div></div>
+            ${t(["Competencia","Evaluados", ...NIV.map(l => `${l}`)], sc.nc.res.map(x => [escHtml(x.comp), x.n, ...NIV.map(l => `<b>${x.c[l]}</b> (${pctTxt(x.c[l], x.n)})`)]))}
+            ${t(["N°","Estudiante", ...sc.nc.grupos.flatMap(gp => [escHtml(compCorto(gp.comp)) + " — % logro", "Nivel"])],
+                sc.nc.filas.map((f,i) => [i+1, escHtml(f.a.nombre||"Sin nombre"), ...f.r.flatMap(r => r ? [r.pct.toFixed(1)+"%", `<b style="color:${COLH[r.nivel]}">${r.nivel}</b>`] : ["—","—"])]))}`;
+    }).join("");
+    return `<h3 style="font-size:14px;margin:16px 0 4px;">Niveles de logro por competencia (AD, A, B, C) — todas las secciones de ${currentGrado}</h3>
+    <p class="rp-n">Nivel según el % de logro de cada estudiante en la competencia (correctas/adecuadas + parciales): AD ≥ 90%, A 66–89%, B 50–65%, C &lt; 50%. Solo se cuentan los estudiantes que respondieron todas las preguntas de esa competencia.</p>
+    ${comparativo}${bloques}`;
+}
 function htmlReporte(d, G) {
     const t = (cab, filas) => `<table class="rp-t"><thead><tr>${cab.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${filas.map(f=>`<tr>${f.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
     const n = d.comp.length, tL = d.L.cor+d.L.inc+d.L.nr, tE = d.E.ad+d.E.pa+d.E.ina+d.E.nr;
@@ -1391,6 +1447,7 @@ function htmlReporte(d, G) {
     <div class="rp-2"><div>${t(["Lee diversos tipos de textos","Cantidad","%"], [["Correcta", d.L.cor, pctTxt(d.L.cor,tL)],["Incorrecta", d.L.inc, pctTxt(d.L.inc,tL)],["No respondida", d.L.nr, pctTxt(d.L.nr,tL)],["<b>Total</b>", `<b>${tL}</b>`, "<b>100%</b>"]])}</div>
     <div>${t(["Escribe diversos tipos de textos","Cantidad","%"], [["Adecuada", d.E.ad, pctTxt(d.E.ad,tE)],["Parcialmente adecuada", d.E.pa, pctTxt(d.E.pa,tE)],["Inadecuada", d.E.ina, pctTxt(d.E.ina,tE)],["No respondida", d.E.nr, pctTxt(d.E.nr,tE)],["<b>Total</b>", `<b>${tE}</b>`, "<b>100%</b>"]])}</div></div>
     <div class="rp-2">${img(G.lectura)}${img(G.escritura)}</div>
+    ${htmlNivelesCompetencia(d, G, t, img)}
 
     <h2>3. Resultados por capacidad</h2>
     ${d.caps.length ? img(G.capacidades) + t(["Competencia","Capacidad","Correcta / Adecuada","Parcial","Incorrecta / Inadecuada","No respondida","% logro"],
@@ -1427,6 +1484,7 @@ function textoResumen(d) {
         `LECTURA — Correctas: ${d.L.cor} (${pctTxt(d.L.cor,tL)}) | Incorrectas: ${d.L.inc} (${pctTxt(d.L.inc,tL)}) | No respondidas: ${d.L.nr} (${pctTxt(d.L.nr,tL)})`,
         `ESCRITURA — Adecuadas: ${d.E.ad} (${pctTxt(d.E.ad,tE)}) | Parciales: ${d.E.pa} (${pctTxt(d.E.pa,tE)}) | Inadecuadas: ${d.E.ina} (${pctTxt(d.E.ina,tE)}) | No respondidas: ${d.E.nr} (${pctTxt(d.E.nr,tE)})`,
         `Niveles de lectura — AD: ${d.niv.AD} | A: ${d.niv.A} | B: ${d.niv.B} | C: ${d.niv.C}`];
+    if(d.secs && d.secs.length) { l.push("", `NIVELES DE LOGRO POR COMPETENCIA — ${currentGrado}`); d.secs.filter(sc => sc.est.length).forEach(sc => { l.push(`Sección ${sc.s}:`); sc.nc.res.forEach(x => l.push(`- ${compCorto(x.comp)} (${x.n} evaluados) — AD: ${x.c.AD} | A: ${x.c.A} | B: ${x.c.B} | C: ${x.c.C}`)); }); }
     const conf = d.alt.filter(f => f.alerta); if(conf.length) { l.push("", "PREGUNTAS CON CONFUSIÓN FRECUENTE"); conf.forEach(f => l.push(`- P${f.i+1}: clave ${f.clave}, la mayoría eligió ${f.dis} (${f.c[f.dis]} estudiantes)`)); }
     if(d.caps.length) { l.push("", "LOGRO POR CAPACIDAD"); d.caps.forEach(x => l.push(`- ${x.cap}: ${x.s.logro.toFixed(1)}%${x.s.logro<60?"  ← reforzar":""}`)); }
     return l.join("\n");
@@ -1434,13 +1492,17 @@ function textoResumen(d) {
 
 /* ═══════════════════════════════════════  MODAL Y DESCARGAS  ════════════════════════════ */
 let repActual = null;
-function abrirReporte() {
+async function abrirReporte() {
     if(!lista().length) { mostrarToast("⚠️ Primero genera la tabla de una sección con estudiantes", "error"); return; }
-    const d = datosReporte();
-    if(!d.comp.length) mostrarToast("⚠️ Aún no hay estudiantes con lectura y escritura completas: el reporte saldrá en cero", "error");
-    const G = graficosReporte(d); repActual = { d, G };
-    document.getElementById("repCuerpo").innerHTML = htmlReporte(d, G);
-    document.getElementById("repModal").style.display = "block"; document.body.style.overflow = "hidden"; document.body.classList.add("rep-print");
+    const b = document.getElementById("btnReporte"), txt = b.textContent; b.disabled = true; b.textContent = "⏳ Preparando reporte…";
+    try {
+        const d = datosReporte(); d.secs = await nivelesTodasSecciones();
+        if(!d.comp.length) mostrarToast("⚠️ Aún no hay estudiantes con lectura y escritura completas: el reporte saldrá en cero", "error");
+        const G = graficosReporte(d); repActual = { d, G };
+        document.getElementById("repCuerpo").innerHTML = htmlReporte(d, G);
+        document.getElementById("repModal").style.display = "block"; document.body.style.overflow = "hidden"; document.body.classList.add("rep-print");
+    } catch(e) { mostrarToast("❌ No se pudo preparar el reporte: " + e.message, "error"); console.error(e); }
+    b.disabled = false; b.textContent = txt;
 }
 function cerrarReporte() { document.getElementById("repModal").style.display = "none"; document.body.style.overflow = ""; document.body.classList.remove("rep-print"); }
 const nombreArchivo = ext => `Reporte_Salida_Comunicacion_${gKey(currentGrado)}_${String(currentSeccion).replace(/[^A-Za-z0-9]/g,"")}_${new Date().toISOString().slice(0,10)}.${ext}`;
@@ -1517,6 +1579,23 @@ async function reporteExcel() {
         d.alt.forEach((f, j) => { const row = ws.getRow(5+j); ["A","B","C","D"].forEach((l, q) => { const cl = row.getCell(3+q);
             if(l === f.clave) { cl.font = { bold:true, color:{ argb:"FF15803D" } }; cl.fill = { type:"pattern", pattern:"solid", fgColor:{ argb:"FFDCFCE7" } }; }
             else if(f.alerta && l === f.dis) { cl.font = { bold:true, color:{ argb:"FFB91C1C" } }; cl.fill = { type:"pattern", pattern:"solid", fgColor:{ argb:"FFFEE2E2" } }; } }); });
+
+        // Hoja: Niveles por competencia (AD, A, B, C) — todas las secciones
+        ws = wb.addWorksheet("Niveles por competencia", { views:[{ showGridLines:false }] }); ws.columns = [{width:46}, ...Array.from({length:10}, () => ({ width:12 }))];
+        titulo(ws, `NIVELES DE LOGRO POR COMPETENCIA (AD, A, B, C) — TODAS LAS SECCIONES DE ${currentGrado}`, sub);
+        const NIVX = ["AD","A","B","C"], gr0 = d.secs[0].nc.grupos, totX = totalNiveles(d.secs);
+        r = tabla(ws, 4, ["Sección", ...gr0.flatMap(gp => ["Evaluados", ...NIVX].map(h => `${gp.comp.split(" ")[0]} — ${h}`))],
+            [...d.secs.map(sc => [`${currentGrado} "${sc.s}"`, ...sc.nc.res.flatMap(x => [x.n, ...NIVX.map(l => x.c[l])])]), [`TOTAL ${currentGrado}`, ...totX.flatMap(x => [x.n, ...NIVX.map(l => x.c[l])])]]);
+        d.secs.forEach((sc, si) => {
+            const c = ws.getCell("A" + r); c.value = `SECCIÓN ${sc.s} — ${sc.est.length} estudiante(s) registrados`; c.font = { bold:true, size:12 }; r++;
+            if(!sc.est.length) { ws.getCell("A" + r).value = "Sin estudiantes registrados en esta sección."; r += 2; return; }
+            r = tabla(ws, r, ["Competencia","Evaluados","AD (≥90%)","% AD","A (66–89%)","% A","B (50–65%)","% B","C (<50%)","% C"],
+                sc.nc.res.map(x => [x.comp, x.n, x.c.AD, fr(x.c.AD,x.n), x.c.A, fr(x.c.A,x.n), x.c.B, fr(x.c.B,x.n), x.c.C, fr(x.c.C,x.n)]), [3,5,7,9]);
+            imagen(ws, G.nivSec[si][0], 0, r, 420, 252); imagen(ws, G.nivSec[si][1], 4, r, 420, 252); r += 14;
+            r = tabla(ws, r, ["Estudiante", ...sc.nc.grupos.flatMap(gp => [compCorto(gp.comp) + " — % logro", "Nivel"])],
+                sc.nc.filas.map(f => [f.a.nombre||"Sin nombre", ...f.r.flatMap(x => x ? [x.pct/100, x.nivel] : ["—","—"])]), sc.nc.grupos.map((_,k) => 1 + k*2));
+            r += 1;
+        });
 
         // Hoja 4: Estudiantes
         ws = wb.addWorksheet("Estudiantes", { views:[{ showGridLines:false }] }); ws.columns = [{width:6},{width:36},{width:12},{width:12},{width:8},{width:14},{width:13},{width:18},{width:20}];
