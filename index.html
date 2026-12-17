@@ -780,66 +780,80 @@ function renderAnalisis() {
         options:{ indexAxis:"y", responsive:true, maintainAspectRatio:false, scales:{ x:{ min:0, max:100 } }, plugins:{ legend:{ display:false } } } });
 }
 
-/* NIVELES DE LOGRO (AD / A / B / C) por competencia: cuántos estudiantes hay en cada nivel */
+/* NIVELES DE LOGRO por competencia: lectura = AD / A / B / C (por % de aciertos); escritura = A / B / C (rúbrica) */
 let chartsNivComp = [];
+const NIV_COL = { AD:"#818cf8", A:"#10b981", B:"#fbbf24", C:"#ef4444" }, NIV_COLH = { AD:"#4f46e5", A:"#16a34a", B:"#d97706", C:"#dc2626" }, NIV_ICO = { AD:"🏅", A:"✅", B:"⚠️", C:"❌" };
+const NIV_DESC_L = { AD:"Logro destacado (≥90%)", A:"Logro esperado (66–89%)", B:"En proceso (50–65%)", C:"En inicio (<50%)" };
+const NIV_DESC_E = { A:"Predomina Adecuada (A)", B:"Predomina Parcial (B)", C:"Predomina Inadecuada (C)" };
+const nivDe = gp => gp.esc ? ["A","B","C"] : ["AD","A","B","C"];
+const nivDesc = (gp, l) => gp.esc ? NIV_DESC_E[l] : NIV_DESC_L[l];
+const NOTA_NIVELES = "Lectura: nivel según el % de respuestas correctas (AD ≥ 90%, A 66–89%, B 50–65%, C < 50%). Escritura: la rúbrica solo tiene A (Adecuada), B (Parcial) y C (Inadecuada), por eso no existe AD; el nivel del estudiante es la calificación que predomina en sus 7 criterios (si hay empate, la menor; \"No respondió\" cuenta como C). Solo se cuentan los estudiantes que respondieron todas las preguntas de esa competencia.";
 function competenciasItems(g = currentGrado) {
     const m = getMatriz(g), gr = [];
     for(let i=0;i<N_TOTAL;i++){
         const c = m && m[i] ? m[i][2] : (i<N_LEC ? COMP_LEC : COMP_ESC);
         let x = gr.find(o => o.comp===c); if(!x) gr.push(x = { comp:c, items:[] }); x.items.push(i);
     }
+    gr.forEach(x => x.esc = x.items.every(i => i >= N_LEC));
     return gr;
 }
-/* % de logro del estudiante en una competencia (correctas/adecuadas + parciales). null si le faltan respuestas */
+/* Nivel del estudiante en una competencia. null si le faltan respuestas */
 function nivelCompetencia(a, grupo, g = currentGrado) {
+    if(grupo.esc) {
+        let A = 0, B = 0, C = 0;
+        for(const i of grupo.items){
+            const r = resItem(a, i, g); if(!r) return null;
+            if(r==="ADECUADA") A++; else if(r==="PARCIAL") B++; else C++;
+        }
+        const t = A + B + C, m = Math.max(A,B,C);
+        return { esc:true, pct: A/t*100, ok: A, t, nivel: C===m ? "C" : B===m ? "B" : "A", det: `${A}A · ${B}B · ${C}C` };
+    }
     let ok = 0;
     for(const i of grupo.items){
         const r = resItem(a, i, g); if(!r) return null;
         if(r==="CORRECTA" || r==="ADECUADA" || r==="PARCIAL") ok++;
     }
     const pct = ok / grupo.items.length * 100;
-    return { pct, ok, t: grupo.items.length, nivel: getNivelLogro(pct) };
+    return { esc:false, pct, ok, t: grupo.items.length, nivel: getNivelLogro(pct), det: pct.toFixed(0) + "%" };
 }
 function renderNivelesCompetencia() {
     const box = document.getElementById("nivComp"); if(!box) return;
     chartsNivComp.forEach(c => c.destroy()); chartsNivComp = [];
     const grupos = competenciasItems(), est = lista();
-    const NIV = ["AD","A","B","C"], COL = ["#818cf8","#10b981","#fbbf24","#ef4444"], ICO = ["🏅","✅","⚠️","❌"];
-    const DESC = ["Logro destacado (≥90%)","Logro esperado (66–89%)","En proceso (50–65%)","En inicio (<50%)"];
     const datos = est.map(a => ({ a, r: grupos.map(gp => nivelCompetencia(a, gp)) }));
     const res = grupos.map((gp,k) => { const c = {AD:0,A:0,B:0,C:0}; let n = 0; datos.forEach(d => { if(d.r[k]){ c[d.r[k].nivel]++; n++; } }); return { c, n }; });
     const pc = (v,n) => n ? (v/n*100).toFixed(0)+'%' : '0%';
 
-    const cards = grupos.map((gp,k) => `<div class="chart-card">
+    const cards = grupos.map((gp,k) => { const NIV = nivDe(gp); return `<div class="chart-card">
         <div class="chart-title">${escHtml(gp.comp)}</div>
         <p style="font-size:11px;color:#94a3b8;margin:4px 0 10px;">${res[k].n} de ${est.length} estudiante(s) con todas las preguntas de esta competencia (${gp.items.length} ítems)</p>
         ${res[k].n ? `<div class="chart-container" style="height:230px;"><canvas id="chNivComp${k}"></canvas></div>` : `<p style="color:#fbbf24;padding:30px 0;text-align:center;">Aún no hay estudiantes con esta competencia completa.</p>`}
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
-        ${NIV.map((n,j) => `<div class="stat-box" style="border-left:3px solid ${COL[j]};"><div style="font-size:22px;font-weight:800;color:${COL[j]};">${res[k].c[n]}</div><div style="font-size:12px;font-weight:700;color:${COL[j]};">${ICO[j]} ${n}</div><div style="font-size:10px;color:#5b6a8c;margin-top:2px;">${DESC[j]}</div><div style="font-size:11px;color:#94a3b8;margin-top:3px;">${pc(res[k].c[n], res[k].n)} de los evaluados</div></div>`).join('')}
-        </div></div>`).join('');
+        <div style="display:grid;grid-template-columns:repeat(${NIV.length===3?3:2},1fr);gap:10px;margin-top:12px;">
+        ${NIV.map(n => `<div class="stat-box" style="border-left:3px solid ${NIV_COL[n]};"><div style="font-size:22px;font-weight:800;color:${NIV_COL[n]};">${res[k].c[n]}</div><div style="font-size:12px;font-weight:700;color:${NIV_COL[n]};">${NIV_ICO[n]} ${n}</div><div style="font-size:10px;color:#5b6a8c;margin-top:2px;">${nivDesc(gp,n)}</div><div style="font-size:11px;color:#94a3b8;margin-top:3px;">${pc(res[k].c[n], res[k].n)} de los evaluados</div></div>`).join('')}
+        </div></div>`; }).join('');
 
-    const resumen = `<div class="table-wrapper"><table class="data-table"><thead><tr><th>COMPETENCIA</th><th>EVALUADOS</th>${NIV.map((n,j)=>`<th>${ICO[j]} ${n}</th>`).join('')}</tr></thead><tbody>
-        ${grupos.map((gp,k) => `<tr><td style="text-align:left;">${escHtml(gp.comp)}</td><td>${res[k].n}</td>${NIV.map(n => `<td><span class="nivel-${n}">${res[k].c[n]}</span> (${pc(res[k].c[n], res[k].n)})</td>`).join('')}</tr>`).join('')}
+    const resumen = `<div class="table-wrapper"><table class="data-table"><thead><tr><th>COMPETENCIA</th><th>EVALUADOS</th>${["AD","A","B","C"].map(n=>`<th>${NIV_ICO[n]} ${n}</th>`).join('')}</tr></thead><tbody>
+        ${grupos.map((gp,k) => `<tr><td style="text-align:left;">${escHtml(gp.comp)}</td><td>${res[k].n}</td>${["AD","A","B","C"].map(n => gp.esc && n==="AD" ? `<td style="color:#94a3b8;">—</td>` : `<td><span class="nivel-${n}">${res[k].c[n]}</span> (${pc(res[k].c[n], res[k].n)})</td>`).join('')}</tr>`).join('')}
         </tbody></table></div>`;
 
     const corto = c => c.replace(/ en su lengua materna/i, '');
     const porEst = `<h3 style="margin:22px 0 6px;">👥 Nivel de logro por estudiante</h3>
-        <div class="table-wrapper"><table class="data-table"><thead><tr><th>N°</th><th>ESTUDIANTE</th>${grupos.map(gp => `<th>${escHtml(corto(gp.comp))}<br>% LOGRO</th><th>NIVEL</th>`).join('')}</tr></thead><tbody>
-        ${datos.length ? datos.map((d,i) => `<tr><td>${i+1}</td><td style="text-align:left;">${escHtml(d.a.nombre||'Sin nombre')}</td>${d.r.map(r => r ? `<td><strong>${r.pct.toFixed(0)}%</strong> <span style="color:#94a3b8;font-size:11px;">(${r.ok}/${r.t})</span></td><td><span class="nivel-${r.nivel}">${r.nivel}</span></td>` : `<td colspan="2" style="color:#fbbf24;">faltan respuestas</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${2+grupos.length*2}" style="color:#94a3b8;">Sin estudiantes registrados.</td></tr>`}
+        <div class="table-wrapper"><table class="data-table"><thead><tr><th>N°</th><th>ESTUDIANTE</th>${grupos.map(gp => `<th>${escHtml(corto(gp.comp))}<br>${gp.esc ? "CRITERIOS A · B · C" : "% LOGRO"}</th><th>NIVEL</th>`).join('')}</tr></thead><tbody>
+        ${datos.length ? datos.map((d,i) => `<tr><td>${i+1}</td><td style="text-align:left;">${escHtml(d.a.nombre||'Sin nombre')}</td>${d.r.map(r => r ? `<td><strong>${r.esc ? r.det : r.pct.toFixed(0)+'%'}</strong>${r.esc ? '' : ` <span style="color:#94a3b8;font-size:11px;">(${r.ok}/${r.t})</span>`}</td><td><span class="nivel-${r.nivel}">${r.nivel}</span></td>` : `<td colspan="2" style="color:#fbbf24;">faltan respuestas</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${2+grupos.length*2}" style="color:#94a3b8;">Sin estudiantes registrados.</td></tr>`}
         </tbody></table></div>`;
 
     box.innerHTML = `<div class="refuerzo-card" style="border-left-color:#818cf8;">
         <h3>🏅 NIVELES DE LOGRO POR COMPETENCIA — ${currentGrado} "${escHtml(currentSeccion)}"</h3>
-        <p style="font-size:12px;color:#94a3b8;margin:8px 0 16px;">Nivel según el % de logro de cada estudiante en la competencia (correctas/adecuadas + parciales): <strong>AD</strong> ≥ 90% · <strong>A</strong> 66–89% · <strong>B</strong> 50–65% · <strong>C</strong> &lt; 50%. Solo se cuentan estudiantes que respondieron todas las preguntas de esa competencia.</p>
+        <p style="font-size:12px;color:#94a3b8;margin:8px 0 16px;">${escHtml(NOTA_NIVELES)}</p>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:16px;">${cards}</div>
         ${resumen}
         ${porEst}
     </div>`;
 
     grupos.forEach((gp,k) => {
-        const cv = document.getElementById("chNivComp"+k); if(!cv) return;
+        const cv = document.getElementById("chNivComp"+k); if(!cv) return; const NIV = nivDe(gp);
         chartsNivComp.push(new Chart(cv, { type:"doughnut",
-            data:{ labels: NIV.map((n,j) => `${ICO[j]} ${n}: ${res[k].c[n]}`), datasets:[{ data: NIV.map(n => res[k].c[n]), backgroundColor: COL, borderWidth:2, borderColor:"#fff" }] },
+            data:{ labels: NIV.map(n => `${NIV_ICO[n]} ${n}: ${res[k].c[n]}`), datasets:[{ data: NIV.map(n => res[k].c[n]), backgroundColor: NIV.map(n => NIV_COL[n]), borderWidth:2, borderColor:"#fff" }] },
             options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:"bottom", labels:{ color:"#475467", font:{ size:12 } } },
                 tooltip:{ callbacks:{ label: c => ` ${c.raw} estudiante(s) (${pc(c.raw, res[k].n)})` } } } } }));
     });
@@ -1307,7 +1321,7 @@ const compCorto = c => c.replace(/ en su lengua materna/i, "");
 function nivelesPorCompetencia(est = lista()) {
     const grupos = competenciasItems();
     const filas = est.map(a => ({ a, r: grupos.map(gp => nivelCompetencia(a, gp)) }));
-    const res = grupos.map((gp,k) => { const c = { AD:0, A:0, B:0, C:0 }; let n = 0; filas.forEach(f => { if(f.r[k]){ c[f.r[k].nivel]++; n++; } }); return { comp: gp.comp, items: gp.items.length, c, n }; });
+    const res = grupos.map((gp,k) => { const c = { AD:0, A:0, B:0, C:0 }; let n = 0; filas.forEach(f => { if(f.r[k]){ c[f.r[k].nivel]++; n++; } }); return { comp: gp.comp, esc: gp.esc, items: gp.items.length, c, n }; });
     return { grupos, filas, res };
 }
 /* Suma de las secciones: un {c, n} por competencia */
@@ -1393,36 +1407,35 @@ function graficosReporte(d) {
     G.preguntas = chartImg({ type:"bar", titulo:"% de aciertos por pregunta de lectura", valores:{ fmt:v=>v+"%" },
         data:{ labels: d.preg.map(p => "P"+(p.i+1)), datasets:[{ label:"% aciertos", data: d.preg.map(p => d.comp.length ? +(p.co/d.comp.length*100).toFixed(0) : 0), backgroundColor: d.preg.map(p => d.comp.length && p.co/d.comp.length < .6 ? COL.no : COL.ok) }] },
         options:{ plugins:{ legend:{ display:false } }, scales:{ y:{ min:0, max:110 } } } }, 900, 400);
-    G.nivSec = (d.secs || []).map(sc => sc.nc.res.map(x => x.n ? chartImg({ type:"doughnut", titulo: compCorto(x.comp) + " — Sección " + sc.s + " (" + x.n + " est.)",
-        data:{ labels:["AD (≥90%)","A (66–89%)","B (50–65%)","C (<50%)"], datasets:[{ data:[x.c.AD, x.c.A, x.c.B, x.c.C], backgroundColor:[COL.AD, COL.A, COL.B, COL.C] }] },
-        options:{ plugins:{ legend:{ position:"bottom", labels:{ color:"#111", font:{ size:13 } } } } } }, 700, 420) : null));
+    G.nivSec = (d.secs || []).map(sc => sc.nc.res.map(x => { if(!x.n) return null; const NIV = nivDe(x), RNG = x.esc ? { A:"A · Adecuada", B:"B · Parcial", C:"C · Inadecuada" } : { AD:"AD (≥90%)", A:"A (66–89%)", B:"B (50–65%)", C:"C (<50%)" };
+        return chartImg({ type:"doughnut", titulo: compCorto(x.comp) + " — Sección " + sc.s + " (" + x.n + " est.)",
+            data:{ labels: NIV.map(l => RNG[l]), datasets:[{ data: NIV.map(l => x.c[l]), backgroundColor: NIV.map(l => COL[l]) }] },
+            options:{ plugins:{ legend:{ position:"bottom", labels:{ color:"#111", font:{ size:13 } } } } } }, 700, 420); }));
     return G;
 }
 
 /* ═══════════════════════════════════════  VISTA DEL REPORTE (HTML)  ═════════════════════ */
 function htmlNivelesCompetencia(d, G, t, img) {
     const secs = d.secs || []; if(!secs.length) return "";
-    const NIV = ["AD","A","B","C"], COLH = { AD:"#4f46e5", A:"#16a34a", B:"#d97706", C:"#dc2626" }, ICO = { AD:"🏅", A:"✅", B:"⚠️", C:"❌" };
-    const DESC = { AD:"Logro destacado (≥90%)", A:"Logro esperado (66–89%)", B:"En proceso (50–65%)", C:"En inicio (<50%)" };
     const grupos = secs[0].nc.grupos, corto1 = gp => gp.comp.split(" ")[0], tot = totalNiveles(secs);
-    const caja = (l, c, n) => `<div style="border:1px solid #e2e8f0;border-left:4px solid ${COLH[l]};border-radius:6px;padding:4px 8px;"><div style="font-size:18px;font-weight:800;color:${COLH[l]};">${c}</div><div style="font-size:11px;font-weight:700;color:${COLH[l]};">${ICO[l]} ${l}</div><div style="font-size:9.5px;color:#64748b;">${DESC[l]}</div><div style="font-size:10px;color:#64748b;">${pctTxt(c, n)} de los evaluados</div></div>`;
-    const comparativo = t(["Sección", ...grupos.flatMap(gp => ["Evaluados", ...NIV].map(h => `${escHtml(corto1(gp))}<br>${h}`))],
-        [...secs.map(sc => [`<b>${currentGrado} "${escHtml(sc.s)}"</b>`, ...sc.nc.res.flatMap(x => [x.n, ...NIV.map(l => x.c[l])])]),
-         [`<b>TOTAL ${currentGrado}</b>`, ...tot.flatMap(x => [`<b>${x.n}</b>`, ...NIV.map(l => `<b>${x.c[l]}</b>`)])]]);
+    const caja = (gp, l, c, n) => `<div style="border:1px solid #e2e8f0;border-left:4px solid ${NIV_COLH[l]};border-radius:6px;padding:4px 8px;"><div style="font-size:18px;font-weight:800;color:${NIV_COLH[l]};">${c}</div><div style="font-size:11px;font-weight:700;color:${NIV_COLH[l]};">${NIV_ICO[l]} ${l}</div><div style="font-size:9.5px;color:#64748b;">${nivDesc(gp, l)}</div><div style="font-size:10px;color:#64748b;">${pctTxt(c, n)} de los evaluados</div></div>`;
+    const comparativo = t(["Sección", ...grupos.flatMap(gp => ["Evaluados", ...nivDe(gp)].map(h => `${escHtml(corto1(gp))}<br>${h}`))],
+        [...secs.map(sc => [`<b>${currentGrado} "${escHtml(sc.s)}"</b>`, ...sc.nc.res.flatMap(x => [x.n, ...nivDe(x).map(l => x.c[l])])]),
+         [`<b>TOTAL ${currentGrado}</b>`, ...tot.flatMap((x,k) => [`<b>${x.n}</b>`, ...nivDe(grupos[k]).map(l => `<b>${x.c[l]}</b>`)])]]);
     const bloques = secs.map((sc, si) => {
         if(!sc.est.length) return `<h3 style="font-size:14px;margin:16px 0 4px;">Sección ${escHtml(sc.s)}</h3><p class="rp-n">Sin estudiantes registrados en esta sección.</p>`;
-        const cards = sc.nc.res.map((x, k) => `<div class="rp-g"><div style="font-weight:700;font-size:12px;">${escHtml(x.comp)}</div>
+        const cards = sc.nc.res.map((x, k) => { const NIV = nivDe(x); return `<div class="rp-g"><div style="font-weight:700;font-size:12px;">${escHtml(x.comp)}</div>
             <div style="font-size:10.5px;color:#64748b;margin:2px 0 4px;">${x.n} de ${sc.est.length} estudiante(s) con todas las preguntas de esta competencia (${x.items} ítems)</div>
             ${x.n ? img(G.nivSec[si][k]) : `<p class="rp-n" style="color:#b45309;">Aún no hay estudiantes con esta competencia completa.</p>`}
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;">${NIV.map(l => caja(l, x.c[l], x.n)).join("")}</div></div>`).join("");
+            <div style="display:grid;grid-template-columns:repeat(${NIV.length===3?3:2},1fr);gap:6px;margin-top:6px;">${NIV.map(l => caja(x, l, x.c[l], x.n)).join("")}</div></div>`; }).join("");
         return `<div style="page-break-inside:avoid;"><h3 style="font-size:14px;margin:18px 0 4px;">Sección ${escHtml(sc.s)} — ${currentGrado} · ${sc.est.length} estudiante(s) registrados</h3>
             <div class="rp-2">${cards}</div></div>
-            ${t(["Competencia","Evaluados", ...NIV.map(l => `${l}`)], sc.nc.res.map(x => [escHtml(x.comp), x.n, ...NIV.map(l => `<b>${x.c[l]}</b> (${pctTxt(x.c[l], x.n)})`)]))}
-            ${t(["N°","Estudiante", ...sc.nc.grupos.flatMap(gp => [escHtml(compCorto(gp.comp)) + " — % logro", "Nivel"])],
-                sc.nc.filas.map((f,i) => [i+1, escHtml(f.a.nombre||"Sin nombre"), ...f.r.flatMap(r => r ? [r.pct.toFixed(1)+"%", `<b style="color:${COLH[r.nivel]}">${r.nivel}</b>`] : ["—","—"])]))}`;
+            ${t(["Competencia","Evaluados","AD","A","B","C"], sc.nc.res.map(x => [escHtml(x.comp), x.n, ...["AD","A","B","C"].map(l => x.esc && l==="AD" ? "—" : `<b>${x.c[l]}</b> (${pctTxt(x.c[l], x.n)})`)]))}
+            ${t(["N°","Estudiante", ...sc.nc.grupos.flatMap(gp => [escHtml(compCorto(gp.comp)) + (gp.esc ? " — criterios A · B · C" : " — % logro"), "Nivel"])],
+                sc.nc.filas.map((f,i) => [i+1, escHtml(f.a.nombre||"Sin nombre"), ...f.r.flatMap(r => r ? [r.esc ? r.det : r.pct.toFixed(1)+"%", `<b style="color:${NIV_COLH[r.nivel]}">${r.nivel}</b>`] : ["—","—"])]))}`;
     }).join("");
-    return `<h3 style="font-size:14px;margin:16px 0 4px;">Niveles de logro por competencia (AD, A, B, C) — todas las secciones de ${currentGrado}</h3>
-    <p class="rp-n">Nivel según el % de logro de cada estudiante en la competencia (correctas/adecuadas + parciales): AD ≥ 90%, A 66–89%, B 50–65%, C &lt; 50%. Solo se cuentan los estudiantes que respondieron todas las preguntas de esa competencia.</p>
+    return `<h3 style="font-size:14px;margin:16px 0 4px;">Niveles de logro por competencia — todas las secciones de ${currentGrado}</h3>
+    <p class="rp-n">${escHtml(NOTA_NIVELES)}</p>
     ${comparativo}${bloques}`;
 }
 function htmlReporte(d, G) {
@@ -1484,7 +1497,7 @@ function textoResumen(d) {
         `LECTURA — Correctas: ${d.L.cor} (${pctTxt(d.L.cor,tL)}) | Incorrectas: ${d.L.inc} (${pctTxt(d.L.inc,tL)}) | No respondidas: ${d.L.nr} (${pctTxt(d.L.nr,tL)})`,
         `ESCRITURA — Adecuadas: ${d.E.ad} (${pctTxt(d.E.ad,tE)}) | Parciales: ${d.E.pa} (${pctTxt(d.E.pa,tE)}) | Inadecuadas: ${d.E.ina} (${pctTxt(d.E.ina,tE)}) | No respondidas: ${d.E.nr} (${pctTxt(d.E.nr,tE)})`,
         `Niveles de lectura — AD: ${d.niv.AD} | A: ${d.niv.A} | B: ${d.niv.B} | C: ${d.niv.C}`];
-    if(d.secs && d.secs.length) { l.push("", `NIVELES DE LOGRO POR COMPETENCIA — ${currentGrado}`); d.secs.filter(sc => sc.est.length).forEach(sc => { l.push(`Sección ${sc.s}:`); sc.nc.res.forEach(x => l.push(`- ${compCorto(x.comp)} (${x.n} evaluados) — AD: ${x.c.AD} | A: ${x.c.A} | B: ${x.c.B} | C: ${x.c.C}`)); }); }
+    if(d.secs && d.secs.length) { l.push("", `NIVELES DE LOGRO POR COMPETENCIA — ${currentGrado}`); d.secs.filter(sc => sc.est.length).forEach(sc => { l.push(`Sección ${sc.s}:`); sc.nc.res.forEach(x => l.push(`- ${compCorto(x.comp)} (${x.n} evaluados) — ${nivDe(x).map(k => k + ": " + x.c[k]).join(" | ")}`)); }); }
     const conf = d.alt.filter(f => f.alerta); if(conf.length) { l.push("", "PREGUNTAS CON CONFUSIÓN FRECUENTE"); conf.forEach(f => l.push(`- P${f.i+1}: clave ${f.clave}, la mayoría eligió ${f.dis} (${f.c[f.dis]} estudiantes)`)); }
     if(d.caps.length) { l.push("", "LOGRO POR CAPACIDAD"); d.caps.forEach(x => l.push(`- ${x.cap}: ${x.s.logro.toFixed(1)}%${x.s.logro<60?"  ← reforzar":""}`)); }
     return l.join("\n");
@@ -1583,17 +1596,18 @@ async function reporteExcel() {
         // Hoja: Niveles por competencia (AD, A, B, C) — todas las secciones
         ws = wb.addWorksheet("Niveles por competencia", { views:[{ showGridLines:false }] }); ws.columns = [{width:46}, ...Array.from({length:10}, () => ({ width:12 }))];
         titulo(ws, `NIVELES DE LOGRO POR COMPETENCIA (AD, A, B, C) — TODAS LAS SECCIONES DE ${currentGrado}`, sub);
-        const NIVX = ["AD","A","B","C"], gr0 = d.secs[0].nc.grupos, totX = totalNiveles(d.secs);
-        r = tabla(ws, 4, ["Sección", ...gr0.flatMap(gp => ["Evaluados", ...NIVX].map(h => `${gp.comp.split(" ")[0]} — ${h}`))],
-            [...d.secs.map(sc => [`${currentGrado} "${sc.s}"`, ...sc.nc.res.flatMap(x => [x.n, ...NIVX.map(l => x.c[l])])]), [`TOTAL ${currentGrado}`, ...totX.flatMap(x => [x.n, ...NIVX.map(l => x.c[l])])]]);
+        const gr0 = d.secs[0].nc.grupos, totX = totalNiveles(d.secs);
+        r = tabla(ws, 4, ["Sección", ...gr0.flatMap(gp => ["Evaluados", ...nivDe(gp)].map(h => `${gp.comp.split(" ")[0]} — ${h}`))],
+            [...d.secs.map(sc => [`${currentGrado} "${sc.s}"`, ...sc.nc.res.flatMap(x => [x.n, ...nivDe(x).map(l => x.c[l])])]), [`TOTAL ${currentGrado}`, ...totX.flatMap((x,k) => [x.n, ...nivDe(gr0[k]).map(l => x.c[l])])]]);
+        { const nc = ws.getCell("A" + r); nc.value = NOTA_NIVELES; nc.alignment = { wrapText:true, vertical:"top" }; ws.mergeCells(`A${r}:K${r}`); ws.getRow(r).height = 62; r += 2; }
         d.secs.forEach((sc, si) => {
             const c = ws.getCell("A" + r); c.value = `SECCIÓN ${sc.s} — ${sc.est.length} estudiante(s) registrados`; c.font = { bold:true, size:12 }; r++;
             if(!sc.est.length) { ws.getCell("A" + r).value = "Sin estudiantes registrados en esta sección."; r += 2; return; }
-            r = tabla(ws, r, ["Competencia","Evaluados","AD (≥90%)","% AD","A (66–89%)","% A","B (50–65%)","% B","C (<50%)","% C"],
-                sc.nc.res.map(x => [x.comp, x.n, x.c.AD, fr(x.c.AD,x.n), x.c.A, fr(x.c.A,x.n), x.c.B, fr(x.c.B,x.n), x.c.C, fr(x.c.C,x.n)]), [3,5,7,9]);
+            r = tabla(ws, r, ["Competencia","Evaluados","AD","% AD","A","% A","B","% B","C","% C"],
+                sc.nc.res.map(x => [x.comp, x.n, x.esc ? "—" : x.c.AD, x.esc ? "—" : fr(x.c.AD,x.n), x.c.A, fr(x.c.A,x.n), x.c.B, fr(x.c.B,x.n), x.c.C, fr(x.c.C,x.n)]), [3,5,7,9]);
             imagen(ws, G.nivSec[si][0], 0, r, 420, 252); imagen(ws, G.nivSec[si][1], 4, r, 420, 252); r += 14;
-            r = tabla(ws, r, ["Estudiante", ...sc.nc.grupos.flatMap(gp => [compCorto(gp.comp) + " — % logro", "Nivel"])],
-                sc.nc.filas.map(f => [f.a.nombre||"Sin nombre", ...f.r.flatMap(x => x ? [x.pct/100, x.nivel] : ["—","—"])]), sc.nc.grupos.map((_,k) => 1 + k*2));
+            r = tabla(ws, r, ["Estudiante", ...sc.nc.grupos.flatMap(gp => [compCorto(gp.comp) + (gp.esc ? " — criterios A · B · C" : " — % logro"), "Nivel"])],
+                sc.nc.filas.map(f => [f.a.nombre||"Sin nombre", ...f.r.flatMap(x => x ? [x.esc ? x.det : x.pct/100, x.nivel] : ["—","—"])]), sc.nc.grupos.map((gp,k) => gp.esc ? -1 : 1 + k*2).filter(v => v >= 0));
             r += 1;
         });
 
