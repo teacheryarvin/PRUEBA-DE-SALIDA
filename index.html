@@ -286,7 +286,7 @@ body.es-admin #btnAdmin{border-color:#10b981;color:#10b981}
             <div class="tab-btn" data-tab="Refuerzo">🎯 REFUERZO ESCOLAR</div>
             <div class="tab-btn" data-tab="Detalle">📋 RESUMEN</div>
             <div class="tab-btn" data-tab="Reporte">📑 REPORTE POR ESTUDIANTE</div>
-            <div class="tab-btn" data-tab="Analisis">🧩 POR CAPACIDAD</div>
+            <div class="tab-btn" data-tab="Analisis">🧩 COMPETENCIA / CAPACIDAD</div>
             <div class="tab-btn" data-tab="Consolidado">🏫 CONSOLIDADO</div>
             <div class="tab-btn solo-admin" data-tab="Institucional">🏛️ RESUMEN DE LA IE</div>
             <div class="tab-btn solo-admin" data-tab="Matriz">⚙️ MATRIZ</div>
@@ -757,10 +757,10 @@ function statsGrupo(grupo, completos, g = currentGrado) {
 function renderAnalisis() {
     const cont = document.getElementById("contenidoAnalisis");
     const gr = gruposCapacidad();
-    if(!gr) { cont.innerHTML = `<div class="refuerzo-card"><h3>🧩 ANÁLISIS POR COMPETENCIA Y CAPACIDAD</h3><p style="color:#fbbf24;margin-top:8px;">Falta la matriz de ${currentGrado}: indica la capacidad de cada pregunta en la pestaña <strong>⚙️ MATRIZ</strong>.</p></div>`; return; }
+    if(!gr) { cont.innerHTML = `<div id="nivComp"></div><div class="refuerzo-card"><h3>🧩 ANÁLISIS POR COMPETENCIA Y CAPACIDAD</h3><p style="color:#fbbf24;margin-top:8px;">Falta la matriz de ${currentGrado}: indica la capacidad de cada pregunta en la pestaña <strong>⚙️ MATRIZ</strong>.</p></div>`; renderNivelesCompetencia(); return; }
     const completos = lista().filter(a => calcConsolidado(a).completo);
     const filas = gr.map(x => ({ ...x, s: statsGrupo(x, completos) }));
-    cont.innerHTML = `<div class="refuerzo-card">
+    cont.innerHTML = `<div id="nivComp"></div><div class="refuerzo-card">
         <h3>🧩 ANÁLISIS POR COMPETENCIA Y CAPACIDAD — ${currentGrado} "${escHtml(currentSeccion)}"</h3>
         <p style="font-size:12px;color:#94a3b8;margin:8px 0 16px;">${completos.length} estudiante(s) con evaluación completa. Logro = correctas/adecuadas + parciales.</p>
         <div class="chart-card" style="margin-bottom:16px;"><div class="chart-container" style="height:${60+filas.length*44}px;"><canvas id="chartCap"></canvas></div></div>
@@ -772,11 +772,77 @@ function renderAnalisis() {
         ${cuadroFiltro()}
         </div>`;
     filtrarEstudiantes();
+    renderNivelesCompetencia();
     if(chartCap) { chartCap.destroy(); chartCap = null; }
     if(completos.length) chartCap = new Chart(document.getElementById("chartCap"), { type:"bar",
         data:{ labels: filas.map(f => f.cap.length>48 ? f.cap.slice(0,46)+'…' : f.cap),
                datasets:[{ label:"% logro", data: filas.map(f => +f.s.logro.toFixed(1)), backgroundColor: filas.map(f => f.s.logro<60?"#ef4444":"#10b981") }] },
         options:{ indexAxis:"y", responsive:true, maintainAspectRatio:false, scales:{ x:{ min:0, max:100 } }, plugins:{ legend:{ display:false } } } });
+}
+
+/* NIVELES DE LOGRO (AD / A / B / C) por competencia: cuántos estudiantes hay en cada nivel */
+let chartsNivComp = [];
+function competenciasItems(g = currentGrado) {
+    const m = getMatriz(g), gr = [];
+    for(let i=0;i<N_TOTAL;i++){
+        const c = m && m[i] ? m[i][2] : (i<N_LEC ? COMP_LEC : COMP_ESC);
+        let x = gr.find(o => o.comp===c); if(!x) gr.push(x = { comp:c, items:[] }); x.items.push(i);
+    }
+    return gr;
+}
+/* % de logro del estudiante en una competencia (correctas/adecuadas + parciales). null si le faltan respuestas */
+function nivelCompetencia(a, grupo, g = currentGrado) {
+    let ok = 0;
+    for(const i of grupo.items){
+        const r = resItem(a, i, g); if(!r) return null;
+        if(r==="CORRECTA" || r==="ADECUADA" || r==="PARCIAL") ok++;
+    }
+    const pct = ok / grupo.items.length * 100;
+    return { pct, ok, t: grupo.items.length, nivel: getNivelLogro(pct) };
+}
+function renderNivelesCompetencia() {
+    const box = document.getElementById("nivComp"); if(!box) return;
+    chartsNivComp.forEach(c => c.destroy()); chartsNivComp = [];
+    const grupos = competenciasItems(), est = lista();
+    const NIV = ["AD","A","B","C"], COL = ["#818cf8","#10b981","#fbbf24","#ef4444"], ICO = ["🏅","✅","⚠️","❌"];
+    const DESC = ["Logro destacado (≥90%)","Logro esperado (66–89%)","En proceso (50–65%)","En inicio (<50%)"];
+    const datos = est.map(a => ({ a, r: grupos.map(gp => nivelCompetencia(a, gp)) }));
+    const res = grupos.map((gp,k) => { const c = {AD:0,A:0,B:0,C:0}; let n = 0; datos.forEach(d => { if(d.r[k]){ c[d.r[k].nivel]++; n++; } }); return { c, n }; });
+    const pc = (v,n) => n ? (v/n*100).toFixed(0)+'%' : '0%';
+
+    const cards = grupos.map((gp,k) => `<div class="chart-card">
+        <div class="chart-title">${escHtml(gp.comp)}</div>
+        <p style="font-size:11px;color:#94a3b8;margin:4px 0 10px;">${res[k].n} de ${est.length} estudiante(s) con todas las preguntas de esta competencia (${gp.items.length} ítems)</p>
+        ${res[k].n ? `<div class="chart-container" style="height:230px;"><canvas id="chNivComp${k}"></canvas></div>` : `<p style="color:#fbbf24;padding:30px 0;text-align:center;">Aún no hay estudiantes con esta competencia completa.</p>`}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
+        ${NIV.map((n,j) => `<div class="stat-box" style="border-left:3px solid ${COL[j]};"><div style="font-size:22px;font-weight:800;color:${COL[j]};">${res[k].c[n]}</div><div style="font-size:12px;font-weight:700;color:${COL[j]};">${ICO[j]} ${n}</div><div style="font-size:10px;color:#5b6a8c;margin-top:2px;">${DESC[j]}</div><div style="font-size:11px;color:#94a3b8;margin-top:3px;">${pc(res[k].c[n], res[k].n)} de los evaluados</div></div>`).join('')}
+        </div></div>`).join('');
+
+    const resumen = `<div class="table-wrapper"><table class="data-table"><thead><tr><th>COMPETENCIA</th><th>EVALUADOS</th>${NIV.map((n,j)=>`<th>${ICO[j]} ${n}</th>`).join('')}</tr></thead><tbody>
+        ${grupos.map((gp,k) => `<tr><td style="text-align:left;">${escHtml(gp.comp)}</td><td>${res[k].n}</td>${NIV.map(n => `<td><span class="nivel-${n}">${res[k].c[n]}</span> (${pc(res[k].c[n], res[k].n)})</td>`).join('')}</tr>`).join('')}
+        </tbody></table></div>`;
+
+    const corto = c => c.replace(/ en su lengua materna/i, '');
+    const porEst = `<h3 style="margin:22px 0 6px;">👥 Nivel de logro por estudiante</h3>
+        <div class="table-wrapper"><table class="data-table"><thead><tr><th>N°</th><th>ESTUDIANTE</th>${grupos.map(gp => `<th>${escHtml(corto(gp.comp))}<br>% LOGRO</th><th>NIVEL</th>`).join('')}</tr></thead><tbody>
+        ${datos.length ? datos.map((d,i) => `<tr><td>${i+1}</td><td style="text-align:left;">${escHtml(d.a.nombre||'Sin nombre')}</td>${d.r.map(r => r ? `<td><strong>${r.pct.toFixed(0)}%</strong> <span style="color:#94a3b8;font-size:11px;">(${r.ok}/${r.t})</span></td><td><span class="nivel-${r.nivel}">${r.nivel}</span></td>` : `<td colspan="2" style="color:#fbbf24;">faltan respuestas</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${2+grupos.length*2}" style="color:#94a3b8;">Sin estudiantes registrados.</td></tr>`}
+        </tbody></table></div>`;
+
+    box.innerHTML = `<div class="refuerzo-card" style="border-left-color:#818cf8;">
+        <h3>🏅 NIVELES DE LOGRO POR COMPETENCIA — ${currentGrado} "${escHtml(currentSeccion)}"</h3>
+        <p style="font-size:12px;color:#94a3b8;margin:8px 0 16px;">Nivel según el % de logro de cada estudiante en la competencia (correctas/adecuadas + parciales): <strong>AD</strong> ≥ 90% · <strong>A</strong> 66–89% · <strong>B</strong> 50–65% · <strong>C</strong> &lt; 50%. Solo se cuentan estudiantes que respondieron todas las preguntas de esa competencia.</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:16px;">${cards}</div>
+        ${resumen}
+        ${porEst}
+    </div>`;
+
+    grupos.forEach((gp,k) => {
+        const cv = document.getElementById("chNivComp"+k); if(!cv) return;
+        chartsNivComp.push(new Chart(cv, { type:"doughnut",
+            data:{ labels: NIV.map((n,j) => `${ICO[j]} ${n}: ${res[k].c[n]}`), datasets:[{ data: NIV.map(n => res[k].c[n]), backgroundColor: COL, borderWidth:2, borderColor:"#fff" }] },
+            options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:"bottom", labels:{ color:"#475467", font:{ size:12 } } },
+                tooltip:{ callbacks:{ label: c => ` ${c.raw} estudiante(s) (${pc(c.raw, res[k].n)})` } } } } }));
+    });
 }
 
 /* Conteo por alternativa (como SUM X ITEM del Excel DRELM) */
